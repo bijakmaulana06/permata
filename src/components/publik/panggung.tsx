@@ -7,7 +7,6 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { setWorld, subscribe, world } from "./dunia";
 import { KEYFRAMES, sampleShot, shotFor } from "./kamera";
-import { skyAt, skyCss } from "./langit";
 
 const World3D = dynamic(() => import("./dunia-3d"), { ssr: false });
 
@@ -42,7 +41,6 @@ function hasWebGL(): boolean {
 /** Satu dunia 3D di belakang seluruh halaman, digerakkan oleh satu ScrollTrigger. */
 export function Stage({ children, className = "" }: { children: ReactNode; className?: string }) {
   const root = useRef<HTMLDivElement>(null);
-  const sky = useRef<HTMLDivElement>(null);
   const veil = useRef<HTMLDivElement>(null);
   const [gl, setGl] = useState<"off" | "loading" | "on">("off");
   const reduced = useSyncExternalStore(reducedMedia.subscribe, reducedMedia.get, () => false);
@@ -73,14 +71,9 @@ export function Stage({ children, className = "" }: { children: ReactNode; class
     const update = () => {
       const scroll = window.scrollY;
       world.shot = sampleShot(shots, at, scroll, reduced);
-      const colors = skyAt(world.shot.dusk);
-      sky.current!.style.background = skyCss(colors);
       const { style } = veil.current!;
-      const night = world.shot.dusk > 0.75;
       style.setProperty("--kiri", String(world.shot.left));
       style.setProperty("--kanan", String(world.shot.right));
-      style.setProperty("--tirai", night ? "20 29 39" : "248 248 245");
-      style.setProperty("--atas", colors.top.map(Math.round).join(" "));
       veil.current!.toggleAttribute("data-lembar-penuh", covers.some((cover) => scroll > cover.from - 24 && scroll < cover.to + window.innerHeight - 60));
 
       const first = KEYFRAMES.findIndex((key) => key.id === "fase-1");
@@ -163,7 +156,7 @@ export function Stage({ children, className = "" }: { children: ReactNode; class
 
   return (
     <div ref={root} className={`publik ${className}`} data-gl={gl}>
-      <div ref={sky} className="publik-langit" aria-hidden="true" />
+      <div className="publik-langit" aria-hidden="true" />
       <div className="publik-cadangan" aria-hidden="true" />
       <div className="publik-kanvas" aria-hidden="true">
         {gl !== "off" && (
@@ -174,7 +167,7 @@ export function Stage({ children, className = "" }: { children: ReactNode; class
         <div className="tirai-kiri" />
         <div className="tirai-kanan" />
         <div className="tirai-atas" />
-        <div className="tirai-atas tirai-putih" />
+        <div className="tirai-atas tirai-lembar" />
       </div>
       {children}
     </div>

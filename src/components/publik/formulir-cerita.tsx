@@ -45,7 +45,7 @@ export function StoryDrawer({ mode, attachments }: { mode: StoryFormMode; attach
       <Dialog.Trigger className="tombol-terang">Tulis cerita penerapan</Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="laci-latar" />
-        <Dialog.Content className="laci" data-lenis-prevent>
+        <Dialog.Content className="laci publik-malam" data-lenis-prevent>
           <div className="p-5 sm:p-9">
             <div className="flex items-start justify-between gap-4">
               <Dialog.Title className="judul-3">Cerita penerapan</Dialog.Title>

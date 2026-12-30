@@ -17,8 +17,8 @@ interface EffectProps {
   time: { value: number };
 }
 
-/** Malam hari cahaya selalu keluar; siang hari hanya pada bagian yang membahasnya. */
-const lightOf = (shot: Shot) => Math.max(shot.light, Math.max(0, shot.dusk * 2 - 1) * 0.75);
+/** Cahaya selalu keluar, dan paling terang pada bagian yang membahasnya. */
+const lightOf = (shot: Shot) => Math.max(shot.light, 0.75);
 
 /** Cahaya perpustakaan yang jatuh keluar lewat delapan dinding kaca. */
 export function LightSpill({ shot, time }: EffectProps) {
@@ -85,7 +85,6 @@ export function LightSpill({ shot, time }: EffectProps) {
   }, [geometry, material]);
   useFrame(() => {
     const light = lightOf(shot.current);
-    ref.current!.visible = light > 0.01;
     (ref.current!.material as THREE.ShaderMaterial).uniforms.uLight.value = light;
   });
   return <mesh ref={ref} geometry={geometry} material={material} renderOrder={1} />;
@@ -131,7 +130,6 @@ export function Fireflies({ shot, time, count }: EffectProps & { count: number }
   }, [geometry, material]);
   useFrame(({ size, viewport }) => {
     const light = lightOf(shot.current);
-    ref.current!.visible = light > 0.01;
     const { uniforms } = ref.current!.material as THREE.ShaderMaterial;
     uniforms.uLight.value = Math.min(1, light * 1.2);
     uniforms.uSize.value = size.height * viewport.dpr * 0.085;

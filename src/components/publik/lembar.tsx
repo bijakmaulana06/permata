@@ -6,8 +6,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef, type ReactNode } from "react";
 
 /**
- * Lembar putih yang naik menutup dunia 3D dan membesar sampai memenuhi layar. Teks ikut
- * diskalakan, jadi tidak pernah terpotong. Selama layar tertutup, adegan boleh berganti waktu.
+ * Lembar yang naik menutup dunia 3D dan membesar sampai memenuhi layar. Teks ikut
+ * diskalakan, jadi tidak pernah terpotong. Selama layar tertutup, adegan berhenti digambar.
  */
 export function Sheet({ children, className = "" }: { children: ReactNode; className?: string }) {
   const root = useRef<HTMLDivElement>(null);

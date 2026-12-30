@@ -14,16 +14,12 @@ const LEVELS = 4;
 
 const VERTEX = "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
 
-/** Siang hari pasir dan langit sudah terang, jadi yang dipilih hanya cahaya hangat perpustakaan dan kristal. */
 const BRIGHT = `
-  varying vec2 vUv; uniform sampler2D uMap; uniform vec2 uTexel; uniform float uNight;
+  varying vec2 vUv; uniform sampler2D uMap; uniform vec2 uTexel;
   vec3 pick(vec2 uv) {
     vec4 c = texture2D(uMap, uv);
     float top = max(c.r, max(c.g, c.b));
-    float vivid = (top - min(c.r, min(c.g, c.b))) / max(top, 0.001);
-    float day = smoothstep(0.72, 1.0, top) * smoothstep(0.3, 0.6, vivid);
-    float night = smoothstep(0.42, 0.95, top);
-    return c.rgb * c.rgb * mix(day, night, uNight);
+    return c.rgb * c.rgb * smoothstep(0.42, 0.95, top);
   }
   void main() {
     gl_FragColor = vec4((pick(vUv + uTexel * vec2(-1.0, -1.0)) + pick(vUv + uTexel * vec2(1.0, -1.0)) + pick(vUv + uTexel * vec2(-1.0, 1.0)) + pick(vUv + uTexel)) * 0.25, 1.0);
@@ -65,7 +61,7 @@ export function Bloom({ shot }: { shot: React.RefObject<Shot> }) {
       });
     const add = { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendEquation: THREE.AddEquation } as const;
     const materials = {
-      bright: make(BRIGHT, { uNight: { value: 0 } }, { blending: THREE.NoBlending }),
+      bright: make(BRIGHT, {}, { blending: THREE.NoBlending }),
       down: make(DOWN, {}, { blending: THREE.NoBlending }),
       up: make(BLUR_UP, { uStrength: { value: 0.85 }, uFinal: { value: false } }, { ...add, blendDst: THREE.OneFactor }),
       final: make(BLUR_UP, { uStrength: { value: 1 }, uFinal: { value: true } }, { ...add, blendDst: THREE.OneMinusSrcAlphaFactor }),
@@ -131,10 +127,7 @@ export function Bloom({ shot }: { shot: React.RefObject<Shot> }) {
       gl.setRenderTarget(target);
       gl.render(own.scene, own.camera);
     };
-    const { dusk, light } = shot.current;
-    const night = Math.max(0, dusk * 2 - 1);
-    materials.bright.uniforms.uNight.value = night;
-    materials.final.uniforms.uStrength.value = 0.32 + light * 0.25 + night * 0.35;
+    materials.final.uniforms.uStrength.value = 0.67 + shot.current.light * 0.15;
 
     const wasClearing = gl.autoClear;
     gl.autoClear = false;

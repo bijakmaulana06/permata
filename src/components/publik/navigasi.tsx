@@ -45,7 +45,7 @@ export function Nav() {
             <Dialog.Overlay className="laci-latar" />
             <Dialog.Content
               aria-describedby={undefined}
-              className="fixed inset-x-3 top-3 z-[60] rounded-3xl bg-surface p-3 text-ink"
+              className="publik-malam fixed inset-x-3 top-3 z-[60] border border-line rounded-3xl bg-surface p-3 text-ink"
               onCloseAutoFocus={(event) => event.preventDefault()}
             >
               <div className="flex items-center justify-between pl-3">
@@ -65,7 +65,7 @@ export function Nav() {
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog.Root>
-        <Link href="/masuk" className="flex min-h-11 items-center rounded-full bg-ink px-4 font-semibold text-white transition-colors hover:bg-emerald-deep">
+        <Link href="/masuk" className="flex min-h-11 items-center rounded-full bg-ink px-4 font-semibold text-surface transition-colors hover:bg-white">
           Masuk
         </Link>
       </nav>

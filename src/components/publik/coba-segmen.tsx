@@ -196,7 +196,7 @@ function ActiveSegment({ index, state, onChange, onNext, onRestart }: {
 
   return (
     <div data-isi className="grid h-full lg:min-w-[46rem] lg:grid-cols-2">
-      <div className="flex flex-col bg-[#f4f1eb] p-5 sm:p-7">
+      <div className="flex flex-col bg-paper p-5 sm:p-7">
         <p className="font-bold">
           {index + 1}. {segment.title}
         </p>

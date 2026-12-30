@@ -1,7 +1,7 @@
 /** Ilustrasi papan contoh. `step` mengikuti kalimat yang sedang tampil (0 sampai 2). */
-const EMERALD = "var(--color-emerald)";
+const EMERALD = "#1c9c79";
 const INK = "var(--color-ink)";
-const PALE = "#efeae1";
+const PALE = "#34485a";
 
 function Square({ x, y, size, filled, cuts = 4, opacity = 1 }: { x: number; y: number; size: number; filled: number; cuts?: 1 | 2 | 4; opacity?: number }) {
   const half = size / 2;

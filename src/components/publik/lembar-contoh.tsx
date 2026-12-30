@@ -58,7 +58,7 @@ const SHEETS: Record<number, { title: string; body: ReactNode }> = {
     title: "Halaman untuk siswa dan alasan di baliknya",
     body: (
       <div className="grid gap-10 xl:grid-cols-[1.25fr_1fr]">
-        <div className="bg-[#eef3ef] p-6 sm:p-9">
+        <div className="bg-paper p-6 sm:p-9">
           <h4 className="huruf-judul text-[clamp(1.8rem,3vw,2.8rem)] leading-tight">Ke mana perginya genangan air?</h4>
           <PuddleDrawing />
           <ol className="list-decimal space-y-2 pl-6 text-lg font-medium sm:text-xl">
@@ -132,7 +132,7 @@ function PuddleDrawing() {
   return (
     <svg viewBox="0 0 520 190" role="img" aria-label="Genangan air yang sudah menyusut di dalam garis kapur." className="my-5 h-auto w-full">
       <path d="M58 104c4-46 88-66 168-62s214-14 236 42-52 82-150 80-142 16-206 4S54 140 58 104Z" fill="none" stroke="#fff" strokeWidth="9" strokeLinecap="round" strokeDasharray="26 9 40 7" />
-      <path d="M126 108c6-28 62-38 118-36s136-8 150 26-40 44-104 43-92 10-128 3-40-14-36-36Z" fill="#8db8c9" />
+      <path d="M126 108c6-28 62-38 118-36s136-8 150 26-40 44-104 43-92 10-128 3-40-14-36-36Z" fill="#5f97b0" />
       <path d="M186 96c22-9 58-11 88-9M300 118c26 1 44-3 56-9" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
     </svg>
   );

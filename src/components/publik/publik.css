@@ -1,4 +1,33 @@
 /* Website publik. Urutan lapisan: langit (-20), judul pembuka (0), kanvas (10), isi (20), navigasi (40). */
+/*
+ * Seluruh website publik berlatar malam. Laci dan menu dirender di luar `.publik`, jadi memakai kelas yang sama.
+ */
+.publik,
+.publik-malam {
+  color-scheme: dark;
+  color: #f6f3ee;
+  --color-paper: #22303e;
+  --color-surface: #182430;
+  --color-ink: #f6f3ee;
+  --color-ink-soft: #c2cad2;
+  --color-line: #3a4a59;
+  --color-control: #8f9ba7;
+  --color-emerald: #74d3b1;
+  --color-emerald-deep: #8fdfc2;
+  --color-sapphire: #f6f3ee;
+  --color-amber: #f2b36b;
+  --color-mark: #5b7391;
+}
+:is(.publik, .publik-malam) .button-primary:not(:disabled) {
+  background: #0f7a5f;
+  color: #fff;
+}
+:is(.publik, .publik-malam) .button-primary:hover:not(:disabled) {
+  background: #0c664f;
+}
+body:has(.publik) {
+  background: #101a29;
+}
 .publik {
   position: relative;
   overflow-x: clip;
@@ -14,7 +43,7 @@
 }
 .publik-langit {
   z-index: -20;
-  background: linear-gradient(180deg, #9cc3da 0%, #eaf0f0 42%, #faf8f5 78%);
+  background: linear-gradient(180deg, #101a29 0%, #20303f 42%, #37424c 78%);
 }
 .publik-kanvas {
   z-index: 10;
@@ -160,8 +189,8 @@
 .publik-tirai {
   --kiri: 0;
   --kanan: 0;
-  --tirai: 248 248 245;
-  --atas: 207 223 232;
+  --tirai: 20 29 39;
+  --atas: 16 26 41;
 }
 .publik:not([data-siap]) .publik-tirai {
   display: none;
@@ -197,12 +226,12 @@
   z-index: 30;
   background: linear-gradient(180deg, rgb(var(--atas)) 0%, rgb(var(--atas) / 0.96) 52%, rgb(var(--atas) / 0.6) 74%, rgb(var(--atas) / 0) 100%);
 }
-.publik-tirai > .tirai-putih {
-  --atas: 255 255 255;
+.publik-tirai > .tirai-lembar {
+  --atas: 24 36 48;
   opacity: 0;
   transition: opacity 160ms linear;
 }
-.publik-tirai[data-lembar-penuh] > .tirai-putih {
+.publik-tirai[data-lembar-penuh] > .tirai-lembar {
   opacity: 1;
 }
 .kabut {
@@ -210,7 +239,7 @@
 }
 @media (max-width: 1023px), (max-aspect-ratio: 1/1) {
   .kabut::before {
-    --kabut: 248 248 245;
+    --kabut: 20 29 39;
     content: "";
     position: absolute;
     inset: -8rem -100vw;
@@ -230,23 +259,10 @@
   .kabut-pendek::before {
     bottom: -1rem;
   }
-  .malam .kabut::before {
-    --kabut: 20 29 39;
-  }
 }
 
-/* Bagian malam: teks terang. Latar pekat hanya dipakai bila skrip tidak berjalan. */
-.malam {
-  color: #faf8f5;
-}
-.malam .redup {
+.redup {
   color: #d5d9dd;
-}
-.malam :focus-visible {
-  outline-color: #faf8f5;
-}
-.publik:not([data-siap]) .malam {
-  background: #1d2733;
 }
 .tombol-terang {
   display: inline-flex;
@@ -266,15 +282,15 @@
 
 /* Navigasi pil */
 .pil {
-  background: rgb(255 255 255 / 0.94);
-  border: 1px solid rgb(22 24 29 / 0.1);
+  background: rgb(24 36 48 / 0.94);
+  border: 1px solid rgb(246 243 238 / 0.16);
   border-radius: 999px;
 }
 
 /* Lempeng segmen contoh: yang aktif melebar, yang lain menyempit. */
 .lempeng {
   overflow: hidden;
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-line);
   border-radius: 1rem;
 }
@@ -302,7 +318,7 @@
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgb(22 24 29 / 0.45);
+  background: rgb(6 10 16 / 0.6);
 }
 .laci {
   position: fixed;
@@ -312,8 +328,7 @@
   width: min(100%, 36rem);
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: #fff;
-  color: #16181d;
+  background: var(--color-surface);
 }
 @media (prefers-reduced-motion: no-preference) {
   .laci[data-state="open"] {

@@ -163,7 +163,7 @@ export default async function Home() {
           <CameraPoint id="lembar-akhir" top="calc(100% - 100svh)" />
         </section>
 
-        <section id="perangkat" className="malam">
+        <section id="perangkat">
           <CameraPoint id="perangkat" />
           <div className={`${WIDE} relative z-20 pt-[18svh] pb-14 lg:pt-28`}>
             <div className="kabut max-w-2xl lg:max-w-[28rem] xl:max-w-[42rem]">
@@ -201,7 +201,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <section id="cerita" className="malam">
+        <section id="cerita">
           <CameraPoint id="cerita" />
           <div className={`${WIDE} relative z-20 flex flex-col justify-start pt-20 pb-[32svh] lg:min-h-svh lg:justify-center lg:py-28`}>
             <div className="kabut max-w-2xl">
@@ -230,7 +230,7 @@ export default async function Home() {
                   <Words>Mengutip dan memakai Permata</Words>
                 </h2>
                 {CITATION_INCOMPLETE && (
-                  <p className="mt-5 max-w-md font-medium text-[#8f4306]">
+                  <p className="mt-5 max-w-md font-medium text-amber">
                     Bagian dalam kurung siku menunggu data resmi penulis. Lengkapi sebelum memakainya dalam karya ilmiah.
                   </p>
                 )}

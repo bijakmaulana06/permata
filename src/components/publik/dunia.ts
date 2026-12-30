@@ -12,7 +12,7 @@ export const world = {
   point: KEYFRAMES[0].id,
   pointIndex: 0,
   indexOf: (id: string) => KEYFRAMES.findIndex((key) => key.id === id),
-  /** Lembar putih menutup layar, sehingga adegan tidak perlu digambar. */
+  /** Lembar menutup layar, sehingga adegan tidak perlu digambar. */
   covered: false,
   /** Judul pembuka atau penutup sedang tampil di belakang kanvas. */
   titleBehind: true,

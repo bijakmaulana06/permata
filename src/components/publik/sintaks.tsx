@@ -70,7 +70,7 @@ export function Phases({ phases }: { phases: SyntaxPhase[] }) {
                   onClick={() => go(phase.number)}
                   aria-current={phase.number === active ? "step" : undefined}
                   title={`${phase.name}, ${MOMENTS[phase.moment].toLowerCase()}`}
-                  className="size-11 rounded-full font-semibold tabular-nums hover:bg-paper aria-[current=step]:bg-ink aria-[current=step]:text-white"
+                  className="size-11 rounded-full font-semibold tabular-nums hover:bg-paper aria-[current=step]:bg-ink aria-[current=step]:text-surface"
                 >
                   <span className="sr-only">Fase </span>
                   {phase.number}

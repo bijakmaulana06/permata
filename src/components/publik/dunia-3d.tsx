@@ -14,7 +14,7 @@ import { Crystals } from "./kristal";
 import { SkyDome } from "./kubah-langit";
 import { bakeSurfaces, type Surfaces } from "./tekstur";
 import { PHASE_FACETS, type Shot } from "./kamera";
-import { skyAt } from "./langit";
+import { HAZE } from "./langit";
 import { createBlade, createRandom, createStone, createTerrain, heightAt, placeGrass, placeStones, type Placement } from "./medan";
 
 preloadPermata();
@@ -26,7 +26,7 @@ const DEG = Math.PI / 180;
 /** Nilai shader yang dipakai bersama semua material lanskap. */
 const uniforms = {
   uTime: { value: 0 },
-  uHaze: { value: new THREE.Color() },
+  uHaze: { value: new THREE.Color().setRGB(...HAZE, THREE.LinearSRGBColorSpace) },
 };
 
 /**
@@ -260,19 +260,10 @@ function Papers({ count }: { count: number }) {
   );
 }
 
-const SUN_DAY = new THREE.Color("#fff6e8");
-const SUN_LATE = new THREE.Color("#ffd9a3");
-const SUN_DUSK = new THREE.Color("#7f9cc4");
-const SKY_DAY = new THREE.Color("#dfe9f2");
-const SKY_DUSK = new THREE.Color("#7d9cc2");
-const GROUND_DAY = new THREE.Color("#e9e2d6");
-const GROUND_DUSK = new THREE.Color("#2b3340");
-
 function Rig({ shotRef, high, reduced, onReady }: { shotRef: React.RefObject<Shot>; high: boolean; reduced: boolean; onReady: () => void }) {
   const invalidate = useThree((state) => state.invalidate);
   const pointer = useRef({ x: 0, y: 0 });
-  const sun = useRef<THREE.DirectionalLight>(null);
-  const sky = useRef<THREE.HemisphereLight>(null);
+  const moon = useRef<THREE.DirectionalLight>(null);
   const lamp = useRef<THREE.PointLight>(null);
   const frames = useRef(0);
   const wasMoving = useRef(false);
@@ -291,7 +282,7 @@ function Rig({ shotRef, high, reduced, onReady }: { shotRef: React.RefObject<Sho
     };
   }, [invalidate, reduced]);
 
-  useFrame(({ camera, size, scene }, rawDelta) => {
+  useFrame(({ camera, size }, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
     const shot = shotRef.current;
     for (const key of Object.keys(shot) as (keyof Shot)[]) {
@@ -316,25 +307,11 @@ function Rig({ shotRef, high, reduced, onReady }: { shotRef: React.RefObject<Sho
       size.height,
     );
 
-    const { dusk } = shot;
-    const late = Math.min(1, dusk * 2);
-    const night = Math.max(0, dusk * 2 - 1);
-    const { low, middle } = skyAt(dusk);
-    uniforms.uHaze.value.setRGB(
-      ...([0, 1, 2].map((i) => THREE.MathUtils.lerp(low[i], middle[i], 0.35 + night * 0.3) / 255) as [number, number, number]),
-      THREE.LinearSRGBColorSpace,
-    );
-    sun.current!.color.copy(SUN_DAY).lerp(SUN_LATE, late).lerp(SUN_DUSK, night);
-    sun.current!.intensity = THREE.MathUtils.lerp(2.6 - late * 0.2, 0.2, night);
-    sky.current!.intensity = THREE.MathUtils.lerp(0.75, 0.2, night);
-    sky.current!.color.copy(SKY_DAY).lerp(SKY_DUSK, night);
-    sky.current!.groundColor.copy(GROUND_DAY).lerp(GROUND_DUSK, night);
-    lamp.current!.intensity = 1.6 + shot.light * 4 + late * 0.8 + night * (5 + world.readiness * 7);
-    scene.environmentIntensity = THREE.MathUtils.lerp(0.5, 0.08, night);
+    lamp.current!.intensity = 7.4 + shot.light * 4 + world.readiness * 7;
 
-    // Matahari tidak bergerak, jadi bayangan cukup digambar ulang selama bangunan atau karya bergerak.
+    // Bulan tidak bergerak, jadi bayangan cukup digambar ulang selama bangunan atau karya bergerak.
     const isMoving = shot.scatter > 0.001 || shot.rise > 0.001 || (shot.explode > 0.001 && shot.explode < 0.999);
-    sun.current!.shadow.autoUpdate = isMoving || wasMoving.current || frames.current < 60;
+    moon.current!.shadow.autoUpdate = isMoving || wasMoving.current || frames.current < 60;
     wasMoving.current = isMoving;
 
     frames.current += 1;
@@ -344,9 +321,11 @@ function Rig({ shotRef, high, reduced, onReady }: { shotRef: React.RefObject<Sho
 
   return (
     <>
-      <hemisphereLight ref={sky} args={["#dfe9f2", "#e9e2d6", 1.3]} />
+      <hemisphereLight args={["#7d9cc2", "#2b3340", 0.45]} />
       <directionalLight
-        ref={sun}
+        ref={moon}
+        color="#a9c1e6"
+        intensity={0.5}
         position={[-6, 3.4, 3.2]}
         castShadow
         shadow-mapSize={high ? [2048, 2048] : [1024, 1024]}
@@ -390,7 +369,7 @@ function Building({ quality, surfaces, shot, reduced }: { quality: Quality; surf
     lift.current!.traverse((object) => {
       const glass = /^facet_0|roof_glass|light|lamps/.test(object.name) || /^facet_0/.test(object.parent?.name ?? "");
       object.castShadow = object instanceof THREE.Mesh && !glass;
-      // Isi perpustakaan sedikit lebih hangat, supaya tampak menyala juga pada siang hari.
+      // Isi perpustakaan sedikit lebih hangat.
       if (/^(interior|books)$/.test(object.name)) {
         ((object as THREE.Mesh).material as THREE.MeshBasicMaterial).color.setRGB(1.14, 0.92, 0.66);
       }
@@ -437,9 +416,9 @@ function Scenery({ quality, shot, reduced, onWarm }: { quality: Quality; shot: R
   if (!surfaces) return null;
   return (
     <>
-      <SkyDome shot={shot} time={uniforms.uTime} cloud={surfaces.cloud} />
+      <SkyDome time={uniforms.uTime} cloud={surfaces.cloud} />
       <Landscape quality={quality} surfaces={surfaces} />
-      <Crystals shot={shot} surface={surfaces.rock} quality={quality} />
+      <Crystals surface={surfaces.rock} quality={quality} />
       <Building quality={quality} surfaces={surfaces} shot={shot} reduced={reduced} />
       <Warmup onWarm={onWarm} />
     </>
@@ -512,7 +491,7 @@ export default function World3D({ reduced, narrow, active, onReady, onLost }: {
         <SpeedWatch onSlow={decline} />
       )}
       <Rig shotRef={shot} high={high} reduced={reduced} onReady={onReady} />
-      <Environment resolution={128} frames={1}>
+      <Environment resolution={128} frames={1} environmentIntensity={0.16}>
         <color attach="background" args={["#c9d4da"]} />
         <Lightformer form="rect" intensity={2.2} color="#ffffff" position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[9, 9, 1]} />
         <Lightformer form="rect" intensity={1.8} color="#fff1dc" position={[-6, 2, 3]} rotation-y={Math.PI / 2} scale={[7, 4, 1]} />
