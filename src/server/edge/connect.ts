@@ -3,8 +3,8 @@ import type { ClientBase } from "pg";
 import { MIGRATIONS } from "./migrations";
 import { describeError, withClient } from "./primary";
 import { TABLES } from "./schema";
-import { addEvent, readState, sealUrl } from "./state";
-import { replaceD1, restoreToPrimary } from "./sync";
+import { addEvent, openUrl, readState, sealUrl, STATE_MS, switchToBackup } from "./state";
+import { pushChanges, replaceD1, restoreToPrimary } from "./sync";
 
 /** Pencatat perubahan dan pengaman di sisi Supabase. Aman dijalankan berulang kali. */
 async function installCapture(pg: ClientBase) {
@@ -111,11 +111,48 @@ export async function connectPrimary(d1: D1Database, url: string, useRemote = fa
   }
 }
 
-/** Kata sandi atau alamat Supabase berubah, databasenya tetap sama. */
+/**
+ * Memindahkan semua data ke proyek Supabase lain yang masih kosong. Selama pemindahan web
+ * memakai D1. Alamat baru disimpan bersamaan dengan selesainya penyalinan, jadi proses yang
+ * terputus tidak pernah membuat web memakai proyek yang isinya belum lengkap.
+ */
+async function moveToEmpty(d1: D1Database, url: string): Promise<ConnectResult> {
+  const state = await readState(d1);
+  const oldUrl = openUrl(state);
+  await withClient(url, preparePrimary);
+  if (state.mode === "supabase") {
+    await pushChanges(d1);
+    if (!(await switchToBackup(d1, "Pindah ke proyek Supabase lain.", true))) return { status: "gagal", reason: "Web sedang berpindah database. Coba lagi." };
+  }
+  try {
+    // Proses lain mungkin masih menulis ke proyek lama sampai membaca keadaan baru.
+    await new Promise((resolve) => setTimeout(resolve, STATE_MS + 1_000));
+    const { rows: late } = await withClient(oldUrl, (pg) => pg.query(`SELECT 1 FROM "_Change" LIMIT 1`));
+    if (late.length > 0) throw new Error("Proyek lama masih memuat data yang belum disalin ke D1. Kembali ke Supabase dulu, lalu coba lagi.");
+    const { rows } = await restoreToPrimary(d1, url, { isFirst: true, from: "cadangan" });
+    return { status: "tersambung", rows };
+  } catch (error) {
+    // Web yang sejak awal memakai D1 dibiarkan di D1.
+    if (state.mode === "supabase" && (await readState(d1)).mode === "cadangan") await restoreToPrimary(d1, oldUrl);
+    throw error;
+  }
+}
+
+/** Nomor acak yang dibuat sekali di setiap database, saat tabelnya dibuat. */
+const readIdentity = (url: string) =>
+  withClient(url, async (pg) => (await pg.query<{ id: string }>(`SELECT "id" FROM "_prisma_migrations" ORDER BY "migration_name" LIMIT 1`)).rows[0]?.id);
+
+/** Alamat baru untuk database yang sama, atau proyek kosong yang akan menerima semua data. */
 export async function changePrimaryUrl(d1: D1Database, url: string): Promise<ConnectResult> {
   try {
     const content = await withClient(url, inspectPrimary);
-    if (content !== "permata") return { status: "gagal", reason: "Alamat ini bukan database Permata yang sedang dipakai." };
+    if (content === "kosong") return await moveToEmpty(d1, url);
+    if (content !== "permata") return { status: "gagal", reason: "Database ini memuat tabel aplikasi lain. Gunakan proyek Supabase yang kosong." };
+    // Alamat lama tidak dapat dibuka bila kata sandinya sudah diganti.
+    const current = await readIdentity(openUrl(await readState(d1))).catch(() => null);
+    if (current && current !== (await readIdentity(url))) {
+      return { status: "gagal", reason: "Proyek ini sudah memuat data Permata lain. Gunakan proyek Supabase yang kosong." };
+    }
     await d1.batch([d1.prepare(`UPDATE "_State" SET "primaryUrl" = ?1`).bind(sealUrl(url)), addEvent(d1, "Alamat Supabase diganti.")]);
     return { status: "tersambung", rows: 0 };
   } catch (error) {

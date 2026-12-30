@@ -3,10 +3,8 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import type { SqlDriverAdapter, SqlDriverAdapterFactory, SqlQuery, SqlResultSet, Transaction } from "@prisma/driver-adapter-utils";
 import { D1Adapter, DatabaseBusyError } from "./d1";
 import { describeError, openPool } from "./primary";
-import { openUrl, readState, switchToBackup, type State } from "./state";
+import { openUrl, readState, STATE_MS, switchToBackup, type State } from "./state";
 
-/** Selama ini keadaan yang sudah dibaca dianggap masih berlaku. */
-const STATE_MS = 3_000;
 /** Setelah diam selama ini, Supabase disapa dulu sebelum dipakai. */
 const IDLE_MS = 5_000;
 const PING_MS = 4_000;

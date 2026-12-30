@@ -1,10 +1,10 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import type { ClientBase } from "pg";
-import { acquireLock, guard, isGuardFailure } from "./d1";
+import { acquireLock, guard, isGuardFailure, type D1Mode } from "./d1";
 import { withClient } from "./primary";
 import { findPg, keyOf, keyText, readD1, readPg, writeD1, writePg, type Changes, type Key, type Row } from "./rows";
 import { TABLES } from "./schema";
-import { addEvent, openUrl, readState } from "./state";
+import { addEvent, openUrl, readState, sealUrl } from "./state";
 
 const PG_LOCK = 727099;
 type KeySet = Map<string, Map<string, Key>>;
@@ -149,10 +149,10 @@ export interface RestoreResult {
 /**
  * Mengembalikan data D1 ke Supabase, lalu menjadikan Supabase database utama lagi.
  * Bila satu baris berubah di kedua tempat, isi D1 dipakai karena lebih baru, dan isi
- * Supabase disimpan di `_Conflict`. `isFirst` mengirim seluruh isi D1.
+ * Supabase disimpan di `_Conflict`. `isFirst` mengirim seluruh isi D1 ke Supabase yang kosong.
  */
-export async function restoreToPrimary(d1: D1Database, url: string, options: { isFirst?: boolean } = {}): Promise<RestoreResult> {
-  const mode = options.isFirst ? "d1" : "cadangan";
+export async function restoreToPrimary(d1: D1Database, url: string, options: { isFirst?: boolean; from?: D1Mode } = {}): Promise<RestoreResult> {
+  const mode = options.from ?? (options.isFirst ? "d1" : "cadangan");
   const holder = `pulih-${crypto.randomUUID()}`;
   return withClient(url, async (pg) => {
     // Penulis lain menunggu. Kunci lepas sendiri bila proses ini mati.
@@ -217,9 +217,9 @@ export async function restoreToPrimary(d1: D1Database, url: string, options: { i
         d1.prepare(`DELETE FROM "_Change"`),
         d1
           .prepare(
-            `UPDATE "_State" SET "mode" = 'supabase', "since" = ?1, "healthy" = 0, "manual" = 0, "lastError" = NULL, "lastCheckAt" = ?1, "lastCopyAt" = ?1, "lockHolder" = NULL, "lockUntil" = 0`,
+            `UPDATE "_State" SET "mode" = 'supabase', "since" = ?1, "healthy" = 0, "manual" = 0, "lastError" = NULL, "lastCheckAt" = ?1, "lastCopyAt" = ?1, "lockHolder" = NULL, "lockUntil" = 0, "primaryUrl" = ?2`,
           )
-          .bind(at),
+          .bind(at, sealUrl(url)),
         addEvent(
           d1,
           options.isFirst

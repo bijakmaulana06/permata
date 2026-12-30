@@ -23,6 +23,9 @@ export interface State {
   lastCronAt: number | null;
 }
 
+/** Selama ini setiap proses menganggap keadaan yang sudah dibaca masih berlaku. */
+export const STATE_MS = 3_000;
+
 export async function readState(d1: D1Database): Promise<State> {
   const state = await d1.prepare(`SELECT * FROM "_State"`).first<State>();
   if (!state) throw new Error("Tabel D1 belum disiapkan.");

@@ -2,12 +2,12 @@ import type { D1Database } from "@cloudflare/workers-types";
 import { Client } from "pg";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 import { PrismaClient } from "@/generated/prisma/client";
-import { changePrimaryUrl, connectPrimary } from "@/server/edge/connect";
+import { changePrimaryUrl, connectPrimary, preparePrimary } from "@/server/edge/connect";
 import { D1Adapter } from "@/server/edge/d1";
 import { createRouter } from "@/server/edge/router";
 import { keyOf, keyText, readD1, readPg, writeD1, type Changes } from "@/server/edge/rows";
 import { TABLES } from "@/server/edge/schema";
-import { readState, switchToBackup } from "@/server/edge/state";
+import { openUrl, readState, switchToBackup } from "@/server/edge/state";
 import { pushChanges, restoreToPrimary } from "@/server/edge/sync";
 import { resetDemo } from "@/server/seed/demo";
 import { openD1 } from "./local";
@@ -231,12 +231,67 @@ it("meminta pilihan bila Supabase sudah berisi data Permata", async () => {
   expect(await connectPrimary(d1, url, true)).toMatchObject({ status: "tersambung" });
   await expectSame();
   expect(await changePrimaryUrl(d1, url)).toMatchObject({ status: "tersambung" });
-  expect(await changePrimaryUrl(d1, base)).toMatchObject({ status: "gagal" });
+});
+
+it("pindah ke proyek Supabase kosong, dan kembali bila gagal", async () => {
+  const other = `${name}_baru`;
+  const otherUrl = Object.assign(new URL(base), { pathname: `/${other}` }).toString();
+  await admin(async (client) => {
+    await client.query(`DROP DATABASE IF EXISTS "${other}" WITH (FORCE)`);
+    await client.query(`CREATE DATABASE "${other}"`);
+  });
+  const db = web();
+  const user = await db.user.create({ data: { name: "Pindah", email: "pindah@uji.test" } });
+  await pushChanges(d1);
+
+  // Pemicu ini menggagalkan pemindahan setelah web beralih ke D1.
+  const fresh = new Client({ connectionString: otherUrl });
+  await fresh.connect();
+  await preparePrimary(fresh);
+  await fresh.query(`CREATE FUNCTION tolak() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'penuh'; END $$`);
+  await fresh.query(`CREATE TRIGGER tolak BEFORE INSERT ON "User" FOR EACH ROW EXECUTE FUNCTION tolak()`);
+  expect(await changePrimaryUrl(d1, otherUrl)).toMatchObject({ status: "gagal" });
+  expect(await readState(d1)).toMatchObject({ mode: "supabase", manual: 0 });
+  expect(openUrl(await readState(d1))).toBe(url);
+  await expectSame();
+
+  await fresh.query(`DROP TRIGGER tolak ON "User"`);
+  expect(await changePrimaryUrl(d1, otherUrl)).toMatchObject({ status: "tersambung" });
+  expect(openUrl(await readState(d1))).toBe(otherUrl);
+  expect((await fresh.query(`SELECT name FROM "User" WHERE id = $1`, [user.id])).rows).toEqual([{ name: "Pindah" }]);
+  await web().user.update({ where: { id: user.id }, data: { name: "Di Rumah Baru" } });
+  await pushChanges(d1);
+  const old = pg;
+  pg = fresh;
+  await expectSame();
+
+  // Proyek lama masih berisi data Permata yang sudah tertinggal.
+  expect(await changePrimaryUrl(d1, url)).toMatchObject({ status: "gagal" });
+  expect(openUrl(await readState(d1))).toBe(otherUrl);
+
+  // Pindah juga dapat dimulai saat web sudah dipindahkan ke D1, dan kegagalan membiarkannya di D1.
+  await old.query("DROP SCHEMA public CASCADE; CREATE SCHEMA public");
+  await switchToBackup(d1, "uji", true);
+  await web().user.update({ where: { id: user.id }, data: { name: "Ditulis di D1" } });
+  await fresh.query(`INSERT INTO "_Change" ("tbl", "pk") VALUES ('User', $1)`, [JSON.stringify([user.id])]);
+  expect(await changePrimaryUrl(d1, url)).toMatchObject({ status: "gagal" });
+  expect(await readState(d1)).toMatchObject({ mode: "cadangan", manual: 1 });
+  expect(openUrl(await readState(d1))).toBe(otherUrl);
+  await fresh.query(`DELETE FROM "_Change"`);
+  expect(await changePrimaryUrl(d1, url)).toMatchObject({ status: "tersambung" });
+  expect(await readState(d1)).toMatchObject({ mode: "supabase", manual: 0 });
+  expect(openUrl(await readState(d1))).toBe(url);
+  pg = old;
+  expect((await pg.query(`SELECT name FROM "User" WHERE id = $1`, [user.id])).rows).toEqual([{ name: "Ditulis di D1" }]);
+  await expectSame();
+  await fresh.end();
+  await admin((client) => client.query(`DROP DATABASE "${other}" WITH (FORCE)`));
 });
 
 it("tidak menyentuh database yang memuat aplikasi lain", async () => {
   await pg.query(`DROP SCHEMA public CASCADE; CREATE SCHEMA public; CREATE TABLE "User" (id int); INSERT INTO "User" VALUES (1)`);
   d1 = openD1();
   expect(await connectPrimary(d1, url, true)).toMatchObject({ status: "gagal" });
+  expect(await changePrimaryUrl(d1, url)).toMatchObject({ status: "gagal" });
   expect((await pg.query(`SELECT count(*)::int n FROM pg_tables WHERE schemaname = 'public'`)).rows[0].n).toBe(1);
 });

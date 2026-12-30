@@ -121,7 +121,8 @@ export default async function DatabasePage() {
             </>
           ) : (
             <p className="mt-2 text-ink-soft">
-              Gunakan setelah kata sandi database diganti. Alamat baru harus menuju database Permata yang sama.
+              Gunakan setelah kata sandi database diganti, atau untuk pindah ke proyek Supabase lain yang masih kosong. Saat pindah,
+              semua data disalin ke proyek baru dan proyek lama tidak dihapus.
             </p>
           )}
         </div>
