@@ -1,21 +1,15 @@
-import type { D1Database, ExecutionContext } from "@cloudflare/workers-types";
+import type { D1Database } from "@cloudflare/workers-types";
+import { openGateway } from "./gateway";
 
 interface Platform {
   d1: D1Database;
-  /** Menahan Worker tetap hidup sampai pekerjaan selesai, tanpa menunda jawaban. */
-  waitUntil: (work: Promise<unknown>) => void;
-  /** Satu objek per permintaan. */
-  request: object;
 }
 
-// Kunci yang sama dengan `getCloudflareContext` milik OpenNext. Dibaca langsung agar versi
-// Docker tidak membawa paket Cloudflare. Uji `npm run workers` gagal bila kunci ini berubah.
-const CONTEXT = Symbol.for("__cloudflare-context__");
+let platform: Platform | undefined;
 
-/** `null` di luar Cloudflare Workers, yaitu di Docker dan saat pengembangan. */
+/** Terisi saat web memakai Supabase dan D1, yaitu di Vercel. `null` di Docker. */
 export function getPlatform(): Platform | null {
-  const context = (globalThis as Record<symbol, unknown>)[CONTEXT] as { env?: { DB?: D1Database }; ctx?: ExecutionContext } | undefined;
-  const { env, ctx } = context ?? {};
-  if (!env?.DB || !ctx) return null;
-  return { d1: env.DB, waitUntil: (work) => ctx.waitUntil(work), request: ctx };
+  const { D1_URL, D1_KEY } = process.env;
+  if (!D1_URL || !D1_KEY) return null;
+  return (platform ??= { d1: openGateway(D1_URL, D1_KEY) });
 }

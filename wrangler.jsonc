@@ -1,16 +1,15 @@
 {
+  // Worker kecil untuk cadangan D1. Webnya sendiri berjalan di Vercel.
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "permata",
-  "main": "worker.ts",
+  "name": "permata-cadangan",
+  "main": "cadangan/worker.ts",
   "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "permata" }],
+  "workers_dev": true,
+  "preview_urls": false,
   "d1_databases": [
-    // `database_id` diisi saat pertama kali deploy. Untuk uji di PC, nilai ini tidak dipakai.
-    { "binding": "DB", "database_name": "permata", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "d1" }
+    // `database_id` diisi oleh `npm run cadangan`. Uji di PC memakai `preview_database_id`.
+    { "binding": "DB", "database_name": "permata", "database_id": "b22ee2e0-b661-4a21-af34-231ce761ecb1", "migrations_dir": "d1", "preview_database_id": "00000000-0000-0000-0000-000000000000" }
   ],
-  // Salinan ke D1, pemeriksaan Supabase, dan pengingat email.
   "triggers": { "crons": ["* * * * *"] },
   "observability": { "enabled": true }
 }

@@ -262,7 +262,7 @@ export async function replaceD1(d1: D1Database, pg: ClientBase): Promise<number>
   }
 }
 
-/** Salinan setelah sebuah permintaan menulis, dan setiap menit lewat jadwal. */
+/** Salinan setelah sebuah permintaan menulis, dan secara berkala lewat jadwal. */
 export async function pushChanges(d1: D1Database): Promise<number> {
   const state = await readState(d1);
   if (state.mode !== "supabase") return 0;

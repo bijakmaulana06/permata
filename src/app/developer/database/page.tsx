@@ -74,7 +74,7 @@ export default async function DatabasePage() {
           <div className="mt-8 grid gap-6 sm:grid-cols-2">
             {view.mode === "supabase" ? (
               <>
-                <DatabaseTask task="salin" label="Salin sekarang" busyLabel="Menyalin…" hint="Salinan juga berjalan sendiri setiap menit." />
+                <DatabaseTask task="salin" label="Salin sekarang" busyLabel="Menyalin…" hint="Salinan juga berjalan sendiri setelah setiap perubahan." />
                 <DatabaseTask
                   task="cadangan"
                   label="Pindah ke D1"

@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { createDb } from "../src/server/db";
+import { createDb } from "../src/server/db-client";
 import { resetDemo } from "../src/server/seed/demo";
 
 /** Mengatur ulang kelas Demo dari terminal. Data nyata tidak tersentuh. */

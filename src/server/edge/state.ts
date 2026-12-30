@@ -1,5 +1,6 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { settingsSecret } from "../auth-secret";
+import { getEnv } from "../env";
 import { open, seal } from "../secret-box";
 
 /**
@@ -35,6 +36,12 @@ export function openUrl(state: Pick<State, "primaryUrl">): string {
   const url = state.primaryUrl && open(settingsSecret(), URL_KEY, state.primaryUrl);
   if (!url) throw new Error("Alamat Supabase tidak terbaca. Isi ulang di halaman Developer.");
   return url;
+}
+
+/** Alamat yang dibangunkan jadwal di `cadangan/worker.ts`. */
+export async function rememberWebUrl(d1: D1Database): Promise<void> {
+  const url = getEnv().APP_URL;
+  await d1.prepare(`UPDATE "_State" SET "webUrl" = ?1 WHERE "webUrl" IS NOT ?1`).bind(url).run();
 }
 
 export const addEvent = (d1: D1Database, text: string) =>

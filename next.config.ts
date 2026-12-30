@@ -1,15 +1,15 @@
 import type { NextConfig } from "next";
 
-/** Diisi `npm run workers` dan `npm run deploy`. */
-const isWorkers = process.env.PERMATA_TARGET === "workers";
+/** Di Vercel dan `npm run lokal`. Selain itu, web dikemas untuk Docker. */
+const isServerless = Boolean(process.env.VERCEL) || process.env.PERMATA_TARGET === "serverless";
 
 /** Alat pengembangan dan folder lokal. Tidak dipakai server, dan memperlambat pengemasan. */
 const NOT_FOR_SERVER = [
-  ...["tests", "scripts", "docker", "d1", "assets-src", ".local-db", ".wrangler", ".open-next", "prisma"].map((name) => `./${name}/**`),
+  ...["tests", "scripts", "docker", "d1", "assets-src", "cadangan", ".local-db", ".wrangler", "prisma"].map((name) => `./${name}/**`),
   "./.env*",
   "./.dev.vars",
   ...[
-    "@babel", "@cloudflare", "@dimforge", "@dotenvx", "@electric-sql", "@embedded-postgres", "@esbuild", "@eslint", "@mediapipe", "@next/eslint-plugin-next", "@opennextjs",
+    "@babel", "@cloudflare", "@dimforge", "@dotenvx", "@electric-sql", "@embedded-postgres", "@esbuild", "@eslint", "@mediapipe", "@next/eslint-plugin-next",
     "@prisma/{engines,config,dev,fetch-engine,get-platform,studio-core}", "@tailwindcss", "@types", "@typescript-eslint", "@visx",
     "@vitest", "caniuse-lite", "effect", "es-abstract", "esbuild", "eslint", "eslint-*", "fast-check", "miniflare", "prisma",
     "remeda", "tailwindcss", "tsx", "typescript", "unenv", "vite", "vitest", "workerd", "wrangler",
@@ -19,12 +19,11 @@ const NOT_FOR_SERVER = [
 const nextConfig: NextConfig = {
   outputFileTracingExcludes: { "/*": NOT_FOR_SERVER },
   // Menghasilkan server mandiri yang kecil untuk image Docker.
-  output: "standalone",
+  output: isServerless ? undefined : "standalone",
   poweredByHeader: false,
   // Memungkinkan beberapa sesi masuk bersamaan saat pengembangan.
   allowedDevOrigins: ["*.localhost"],
   turbopack: {
-    resolveAlias: isWorkers ? { "@/generated/prisma/client": "./src/generated/prisma-workers/client.ts" } : {},
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },
     },

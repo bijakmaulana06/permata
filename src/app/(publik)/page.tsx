@@ -80,7 +80,7 @@ export default async function Home() {
     db.syntaxPhase.findMany({ orderBy: { number: "asc" } }),
     listPublicStories(db),
   ]);
-  // Database baru di Workers masih kosong sampai penyiapan pertama selesai.
+  // Database baru di Vercel masih kosong sampai penyiapan pertama selesai.
   if (phases.length === 0 && (await isSetupOpen(db))) redirect("/siapkan");
 
   return (

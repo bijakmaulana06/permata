@@ -31,7 +31,7 @@ export async function loadSettings(db: Db): Promise<Env> {
 
 const TTL = 15_000;
 // Disimpan di `globalThis` karena Next.js dapat memuat modul ini lebih dari sekali.
-// Yang disimpan nilainya, bukan Promise: Workers melarang menunggu Promise milik permintaan lain.
+// Yang disimpan nilainya, bukan Promise: Promise yang gagal tidak boleh dipakai permintaan berikutnya.
 const store = globalThis as unknown as { permataSettings?: { at: number; value: Env } };
 
 /** Pengaturan yang berlaku sekarang. Disimpan sebentar karena dibaca pada hampir setiap permintaan. */

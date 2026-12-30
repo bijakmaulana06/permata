@@ -55,8 +55,9 @@ beforeAll(async () => {
   start = await Promise.all(Object.keys(TABLES).map(async (table) => ({ table, upserts: await readD1(d1, table), deletes: [] })));
 });
 beforeEach(async () => {
-  await pg?.end();
+  await pg?.end().catch(() => {});
   pg = new Client({ connectionString: url });
+  pg.on("error", () => {});
   await pg.connect();
   await pg.query("DROP SCHEMA public CASCADE; CREATE SCHEMA public");
   d1 = openD1();
@@ -131,6 +132,28 @@ it("pindah ke D1 saat Supabase mati, tetap menulis, lalu menggabungkan", async (
   expect(await db.user.count({ where: { email: "batal@uji.test" } })).toBe(0);
   expect(await db.classroom.count({ where: { joinCode: "MATI-1" } })).toBe(1);
   expect((await d1.prepare(`SELECT 1 FROM "_Change"`).all()).results).toEqual([]);
+});
+
+it("satu klien yang hidup lama mengikuti Supabase yang mati dan kembali", async () => {
+  const db = web();
+  const user = await db.user.create({ data: { name: "Dewi", email: "dewi@uji.test" } });
+  await pushChanges(d1);
+  await admin((client) => client.query(`ALTER DATABASE "${name}" ALLOW_CONNECTIONS false`));
+  await admin((client) => client.query(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '${name}'`));
+  try {
+    expect(await db.user.findUnique({ where: { id: user.id } })).toMatchObject({ name: "Dewi" });
+    expect((await readState(d1)).mode).toBe("cadangan");
+    await db.$transaction(async (tx) => tx.user.update({ where: { id: user.id }, data: { name: "Dewi D1" } }));
+  } finally {
+    await admin((client) => client.query(`ALTER DATABASE "${name}" ALLOW_CONNECTIONS true`));
+  }
+  await restoreToPrimary(d1, url);
+  // Klien belum tahu web sudah kembali ke Supabase, tetapi penulisannya tidak boleh hilang.
+  await db.user.update({ where: { id: user.id }, data: { name: "Dewi Kembali" } });
+  pg = new Client({ connectionString: url });
+  await pg.connect();
+  expect((await pg.query(`SELECT name FROM "User" WHERE id = $1`, [user.id])).rows).toEqual([{ name: "Dewi Kembali" }]);
+  await expect(db.user.create({ data: { name: "Ganda", email: "dewi@uji.test" } })).rejects.toThrow("Unique constraint");
 });
 
 it("memakai isi D1 saat bentrok dan menyimpan isi Supabase", async () => {

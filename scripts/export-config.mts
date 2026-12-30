@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { createDb } from "../src/server/db";
+import { createDb } from "../src/server/db-client";
 import { exportDeveloperConfig } from "../src/server/seed/developer-config";
 
 /** Menyalin akun Developer dan isian layanan (tetap terenkripsi) untuk image pribadi. */

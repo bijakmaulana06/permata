@@ -161,7 +161,7 @@ export default async function DeveloperPage() {
 
       <section aria-labelledby="judul-berkas" className="border-b border-line py-10">
         <h2 id="judul-berkas" className="text-xl font-bold">
-          {getPlatform() ? "Hanya lewat rahasia Cloudflare" : "Hanya lewat berkas .env"}
+          {getPlatform() ? "Hanya lewat Environment Variables di Vercel" : "Hanya lewat berkas .env"}
         </h2>
         <p className="mt-2 max-w-[62ch] text-ink-soft">
           Server memerlukan isian ini sebelum halaman mana pun dapat dibuka. Bila AUTH_SECRET diganti, semua kunci di

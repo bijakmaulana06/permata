@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { createDb } from "@/server/db";
+import { createDb } from "@/server/db-client";
 import { isDemoEnabled } from "@/server/env";
 import { hashPassword, MIN_PASSWORD_LENGTH } from "@/server/password";
 import { ensureDemo } from "@/server/seed/demo";

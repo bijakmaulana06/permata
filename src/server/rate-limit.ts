@@ -7,8 +7,8 @@ interface Bucket {
 }
 
 /**
- * Pembatas percobaan. Di Docker cukup di memori karena hanya ada satu proses. Workers
- * berjalan di banyak tempat sekaligus, jadi hitungannya disimpan di D1.
+ * Pembatas percobaan. Di Docker cukup di memori karena hanya ada satu proses. Vercel
+ * menjalankan beberapa proses sekaligus, jadi hitungannya disimpan di D1.
  */
 export function createRateLimiter(name: string, limit: number, windowMs: number, maxKeys = 10_000) {
   const buckets = new Map<string, Bucket>();
@@ -41,7 +41,10 @@ export function createRateLimiter(name: string, limit: number, windowMs: number,
          RETURNING "count"`,
       )
       .bind(id, now + windowMs, now)
-      .first<{ count: number }>();
+      .first<{ count: number }>()
+      .catch(() => undefined);
+    // Bila D1 tidak terjangkau, setiap proses menghitung sendiri.
+    if (row === undefined) return isAllowedHere(key, now);
     return (row?.count ?? 1) <= limit;
   };
 }

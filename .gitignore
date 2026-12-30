@@ -49,7 +49,7 @@ next-env.d.ts
 /docker/developer.json
 *.log
 
-# Cloudflare Workers
-/.open-next/
+# Uji Vercel dan D1 di komputer sendiri
 /.wrangler/
 /.dev.vars
+/.vercel.env

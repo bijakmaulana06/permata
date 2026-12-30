@@ -9,7 +9,7 @@ Website publik dan semi-LMS untuk calon guru SD. Next.js (App Router), PostgreSQ
 | `/dosen` | Ruang dosen |
 | `/admin` | Dosen Koordinator: moderasi cerita, rubrik, peran pengguna |
 | `/developer` | Developer: kunci API, Resend, SMTP, Google, R2, Turnstile |
-| `/developer/database` | Supabase dan cadangan D1, hanya di Workers |
+| `/developer/database` | Supabase dan cadangan D1, hanya di Vercel |
 | `/siapkan` | Penyiapan pertama, hanya bila `SETUP_CODE` diatur dan belum ada Developer |
 | `/validasi/[token]` | Lembar validasi Guru Mitra, tanpa akun |
 | `/demo` | Mode Demo dengan data simulasi terpisah |
@@ -40,29 +40,39 @@ Pengingat terjadwal hanya berjalan bila `cron-worker` di Docker menyala. Di komp
 
 Paket gratis Resend dibatasi 100 email per hari. Pengingat yang melewati batas ditunda sampai kuota terbuka lagi pukul 07.00 WIB, atau dilewati bila kelas sudah dimulai. Setiap pengingat membawa kunci idempoten, sehingga percobaan ulang tidak menggandakan email.
 
-## Cloudflare Workers dengan Supabase dan D1
+## Vercel dengan Supabase dan D1
 
-Versi ini berjalan berdampingan dengan versi Docker dari kode yang sama. Supabase adalah database utama, D1 adalah cadangan yang dapat dibaca dan ditulis. Belum pernah dipasang di akun Cloudflare.
+Versi ini berjalan berdampingan dengan versi Docker dari kode yang sama, dan dirancang untuk paket gratis. Web berada di Vercel, Supabase adalah database utama, dan D1 adalah cadangan yang dapat dibaca dan ditulis. Web mencapai D1 lewat Worker kecil di `cadangan/worker.ts`. Belum pernah dipasang di akun mana pun.
 
 ### Mencoba di komputer sendiri
 
-1. `npm run workers`, lalu buka http://localhost:8787. Setelah kode berubah, jalankan `npm run workers -- --build`.
-2. Buka `/siapkan` dengan kode yang tampil di terminal, lalu buat akun Developer.
+1. `npm run lokal`, lalu buka http://localhost:8787. Setelah kode berubah, jalankan `npm run lokal -- --build`.
+2. Buka `/siapkan` dengan `SETUP_CODE` dari `.dev.vars`, lalu buat akun Developer.
 3. Buka **Database** di `/developer`, lalu tempel alamat Transaction pooler dari tombol Connect di Supabase.
 
-Data lokal ada di `.wrangler/`, rahasianya di `.dev.vars`. Keduanya tidak boleh dibagikan.
+Data lokal ada di `.wrangler/lokal`, rahasianya di `.dev.vars`. Keduanya tidak boleh dibagikan.
+
+### Memasang
+
+1. `npx wrangler login`, lalu `npm run cadangan`. Perintah ini membuat D1 dan Worker di akun Cloudflare, lalu menulis `.vercel.env`.
+2. Kirim kode ke GitHub, termasuk `database_id` baru di `wrangler.jsonc`.
+3. Impor repo di https://vercel.com/new. Isi Environment Variables dengan isi `.vercel.env`, hanya untuk Production, lalu Deploy.
+4. Buka `/siapkan` di alamat baru, buat akun Developer, lalu sambungkan Supabase di **Database**. Pilih wilayah Singapura, sama dengan `vercel.json`.
+
+Untuk domain sendiri, isi `APP_URL` dan `AUTH_URL` di Vercel dengan alamat HTTPS-nya. Simpan `.vercel.env` di tempat aman: tanpa `AUTH_SECRET` yang sama, alamat Supabase dan semua kunci harus diisi ulang.
 
 ### Saat Supabase mati
 
-- Web pindah ke D1 pada permintaan pertama yang gagal. Pembaca dan penulis tetap dilayani.
+- Web pindah ke D1 pada permintaan pertama yang gagal. Pembaca dan penulis tetap dilayani, dengan jawaban lebih lambat.
 - Supabase diperiksa setiap menit. Setelah dua pemeriksaan berhasil, data baru di D1 digabungkan dan web kembali ke Supabase.
 - Bila baris yang sama berubah di kedua tempat, isi dari D1 yang dipakai. Isi dari Supabase disimpan di tabel `_Conflict` dan tercatat di halaman Database.
 - Perubahan dalam beberapa detik terakhir sebelum Supabase mati mungkin belum tersalin ke D1. Perubahan itu tetap ada di Supabase dan muncul lagi setelah web kembali.
 
-### Sebelum memasang di Cloudflare
+### Batas yang perlu diketahui
 
-- Workers menolak sertifikat Supabase, sehingga di Cloudflare dibutuhkan Hyperdrive sebagai perantara. Di komputer sendiri perannya diganti `scripts/supabase-bridge.mjs`. Sambungan Hyperdrive belum dibuat.
-- Paket gratis Workers membatasi 10 ms CPU per permintaan. Pemeriksaan kata sandi membutuhkan lebih dari itu, jadi siapkan paket berbayar.
+- Vercel Hobby hanya untuk pemakaian nonkomersial, dengan 4 jam CPU per bulan.
+- Selama Supabase sehat, pengingat diperiksa setiap lima menit agar hemat kuota.
+- Alamat Supabase tersimpan di D1. Bila Worker cadangan mati, proses yang sudah berjalan tetap memakai Supabase, tetapi proses baru tidak dapat dimulai.
 - Setelah skema Prisma berubah, jalankan `npm run db:setup` lalu `npm run d1:skema`.
 
 ## Memasang di VPS Ubuntu

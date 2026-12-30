@@ -16,19 +16,18 @@
     "test:d1": "vitest run --config vitest.d1.config.mts",
     "test:sync": "vitest run --config vitest.sync.config.mts",
     "d1:skema": "tsx scripts/d1-schema.mts",
-    "workers": "node scripts/workers.mjs",
-    "workers:build": "node scripts/workers-build.mjs",
-    "akun": "tsx scripts/create-account.mts"
+    "akun": "tsx scripts/create-account.mts",
+    "lokal": "node scripts/lokal.mjs",
+    "cadangan": "node scripts/cadangan.mjs"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
     "@aws-sdk/client-s3": "^3.1197.0",
     "@aws-sdk/s3-request-presigner": "^3.1197.0",
     "@gsap/react": "^2.1.2",
-    "@opennextjs/cloudflare": "^1.21.2",
-    "@prisma/adapter-d1": "^7.10.1",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@prisma/driver-adapter-utils": "^7.10.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "exceljs": "^4.4.0",
@@ -49,6 +48,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260702.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.5",
     "@types/nodemailer": "^8.0.2",

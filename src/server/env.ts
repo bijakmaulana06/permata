@@ -3,8 +3,14 @@ import { z } from "zod";
 /** Variabel kosong di `.env` diperlakukan sama dengan tidak diisi. */
 const optional = z.preprocess((value) => (value === "" ? undefined : value), z.string().optional());
 
+/** Vercel memberi tahu alamat utama web, jadi `APP_URL` hanya perlu diisi untuk domain sendiri. */
+const vercelUrl = () => {
+  const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  return host ? `https://${host}` : "http://localhost:3000";
+};
+
 const schema = z.object({
-  APP_URL: z.preprocess((v) => (v === "" ? undefined : v), z.url().default("http://localhost:3000")),
+  APP_URL: z.preprocess((value) => value || vercelUrl(), z.url()),
   CRON_SECRET: optional,
   AUTH_GOOGLE_ID: optional,
   AUTH_GOOGLE_SECRET: optional,

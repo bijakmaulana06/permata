@@ -2,7 +2,7 @@ import "dotenv/config";
 import { createInterface } from "node:readline";
 import { Writable } from "node:stream";
 import { z } from "zod";
-import { createDb } from "../src/server/db";
+import { createDb } from "../src/server/db-client";
 import { hashPassword, MIN_PASSWORD_LENGTH } from "../src/server/password";
 
 /**

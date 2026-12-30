@@ -1,26 +1,22 @@
 import { Client, Pool, type PoolConfig } from "pg";
+import { SUPABASE_CA } from "./supabase-ca";
 
 const CONNECT_MS = 4_000;
+/** Supabase yang membeku tidak memutus koneksi, jadi kueri diberi batas waktu. */
+const QUERY_MS = 15_000;
 
-/**
- * Koneksi ke Supabase. Workers tidak menerima sertifikat buatan Supabase, sehingga butuh
- * perantara: `DB_BRIDGE` di Workers lokal (scripts/supabase-bridge.mjs).
- */
-async function primaryConfig(url: string): Promise<PoolConfig> {
+/** Supabase memakai sertifikat buatannya sendiri, jadi akarnya dibawa agar tetap diperiksa. */
+function primaryConfig(url: string): PoolConfig {
   const parsed = new URL(url);
   const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
+  const isSupabase = /\.supabase\.(com|co)$/.test(parsed.hostname);
   parsed.searchParams.delete("sslmode");
   parsed.searchParams.delete("pgbouncer");
-  let ssl = !isLocal;
-  const bridge = process.env.DB_BRIDGE;
-  if (!isLocal && bridge) {
-    const response = await fetch(`${bridge}/?host=${encodeURIComponent(parsed.hostname)}&port=${parsed.port || "5432"}`);
-    if (!response.ok) throw new Error("Jembatan Supabase lokal menolak alamat ini.");
-    parsed.hostname = "127.0.0.1";
-    parsed.port = await response.text();
-    ssl = false;
-  }
-  return { connectionString: parsed.toString(), ssl, connectionTimeoutMillis: CONNECT_MS };
+  return {
+    connectionString: parsed.toString(),
+    ssl: isLocal ? false : isSupabase ? { ca: SUPABASE_CA } : true,
+    connectionTimeoutMillis: CONNECT_MS,
+  };
 }
 
 /** Beban sesaat, bukan Supabase mati. Memindahkan database justru memperburuk keadaan. */
@@ -29,7 +25,7 @@ const isOverload = (error: unknown) => (error as { code?: string })?.code === "5
 /** Membuka koneksi pertama sekaligus memastikan Supabase menjawab. Dicoba dua kali. */
 export async function openPool(url: string): Promise<Pool> {
   for (let attempt = 1; ; attempt += 1) {
-    const pool = new Pool({ ...(await primaryConfig(url)), max: 4, idleTimeoutMillis: 5_000 });
+    const pool = new Pool({ ...primaryConfig(url), max: 5, idleTimeoutMillis: 5_000, query_timeout: QUERY_MS });
     pool.on("error", () => {});
     try {
       (await pool.connect()).release();
@@ -43,7 +39,7 @@ export async function openPool(url: string): Promise<Pool> {
 }
 
 export async function withClient<T>(url: string, run: (client: Client) => Promise<T>): Promise<T> {
-  const client = new Client(await primaryConfig(url));
+  const client = new Client(primaryConfig(url));
   client.on("error", () => {});
   await client.connect();
   try {

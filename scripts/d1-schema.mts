@@ -127,7 +127,8 @@ CREATE TABLE "_State" (
   "lastError" TEXT,
   "lastCheckAt" INTEGER,
   "lastCopyAt" INTEGER,
-  "lastCronAt" INTEGER
+  "lastCronAt" INTEGER,
+  "webUrl" TEXT
 );
 INSERT INTO "_State" ("id", "schema") VALUES (1, '${version}');
 CREATE TABLE "_Change" ("seq" INTEGER PRIMARY KEY AUTOINCREMENT, "tx" TEXT NOT NULL, "tbl" TEXT NOT NULL, "pk" TEXT NOT NULL, "op" TEXT NOT NULL, "old" TEXT);

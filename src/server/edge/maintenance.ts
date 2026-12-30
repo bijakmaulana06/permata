@@ -3,10 +3,10 @@ import { describeError, openPool } from "./primary";
 import { addEvent, openUrl, readState, switchToBackup } from "./state";
 import { pushChanges, restoreToPrimary } from "./sync";
 
-/** Supabase harus menjawab dua menit berturut-turut sebelum web kembali ke sana. */
+/** Supabase harus menjawab dua pemeriksaan berturut-turut sebelum web kembali ke sana. */
 const HEALTHY_CHECKS = 2;
 
-/** Berjalan setiap menit: mengirim salinan, memeriksa Supabase, dan mengembalikan data. */
+/** Dipanggil jadwal di `cadangan/worker.ts`: mengirim salinan, memeriksa Supabase, dan mengembalikan data. */
 export async function runMaintenance(d1: D1Database, now = Date.now()): Promise<{ mode: string; copied: number }> {
   await d1.batch([
     d1.prepare(`UPDATE "_State" SET "lastCronAt" = ?1`).bind(now),

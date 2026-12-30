@@ -2,7 +2,7 @@ import type { Db } from "@/server/db";
 import { getPlatform } from "@/server/edge/platform";
 import { readState } from "@/server/edge/state";
 
-// Di Docker cukup di memori proses. Di Workers waktunya dicatat di D1 oleh `runMaintenance`.
+// Di Docker cukup di memori proses. Di Vercel waktunya dicatat di D1 oleh `runMaintenance`.
 const store = globalThis as unknown as { permataCronAt?: Date };
 
 export function markCronRun() {

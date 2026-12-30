@@ -3,7 +3,7 @@ import { changePrimaryUrl, connectPrimary, type ConnectResult } from "@/server/e
 import { getPlatform } from "@/server/edge/platform";
 import { describeError } from "@/server/edge/primary";
 import { TABLES } from "@/server/edge/schema";
-import { openUrl, readState, switchToBackup, type Mode } from "@/server/edge/state";
+import { openUrl, readState, rememberWebUrl, switchToBackup, type Mode } from "@/server/edge/state";
 import { pushChanges, restoreToPrimary } from "@/server/edge/sync";
 import { supabaseUrlSchema } from "@/lib/supabase-url";
 import { assertDeveloper } from "./services";
@@ -26,13 +26,14 @@ const date = (value: number | null) => (value ? new Date(value) : null);
 
 function requireD1() {
   const platform = getPlatform();
-  if (!platform) throw new AccessError(404, "Halaman ini hanya berlaku di Cloudflare Workers.");
+  if (!platform) throw new AccessError(404, "Halaman ini hanya berlaku saat web memakai Supabase dan D1.");
   return platform.d1;
 }
 
 export async function getDatabaseView(user: CurrentUser): Promise<DatabaseView> {
   assertDeveloper(user);
   const d1 = requireD1();
+  await rememberWebUrl(d1);
   const state = await readState(d1);
   const [events, conflicts, waiting] = await Promise.all([
     d1.prepare(`SELECT * FROM "_Event" ORDER BY "id" DESC LIMIT 20`).all<{ id: number; at: number; text: string }>(),

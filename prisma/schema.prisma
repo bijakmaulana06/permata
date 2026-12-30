@@ -3,13 +3,6 @@ generator client {
   output   = "../src/generated/prisma"
 }
 
-// Klien yang sama untuk Cloudflare Workers. Dipilih saat build lewat next.config.ts.
-generator workers {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma-workers"
-  runtime  = "cloudflare"
-}
-
 datasource db {
   provider = "postgresql"
 }
