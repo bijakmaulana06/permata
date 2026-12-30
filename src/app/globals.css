@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #faf8f5;
+  --color-surface: #ffffff;
+  --color-ink: #16181d;
+  --color-ink-soft: #51555e;
+  --color-line: #e2ddd4;
+  --color-control: #8a867d;
+  --color-emerald: #0f6e56;
+  --color-emerald-deep: #0a5341;
+  --color-sapphire: #1d4ed8;
+  --color-amber: #b45309;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-sapphire);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .button-primary {
+    @apply inline-flex min-h-12 items-center justify-center rounded-lg bg-emerald px-5 font-semibold text-white transition-colors hover:bg-emerald-deep;
+  }
+  .button-secondary {
+    @apply inline-flex min-h-12 items-center justify-center rounded-lg border border-control bg-surface px-5 font-semibold transition-colors hover:border-ink;
+  }
+  .field {
+    @apply min-h-12 w-full rounded-lg border border-control bg-surface px-4;
+  }
+}
+
+/*
+ * Gerak ruang kerja. Singkat, dari CSS saja, dan hanya bila pengguna tidak meminta gerak dikurangi.
+ * Isi selalu berakhir diam dan utuh, jadi pembacaan dan klik tidak pernah menunggu animasi.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .ruang > :not(:only-child),
+  .ruang > * > :nth-child(-n + 4) {
+    animation: muncul 340ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  .ruang > * > :nth-child(2) {
+    animation-delay: 50ms;
+  }
+  .ruang > * > :nth-child(3) {
+    animation-delay: 100ms;
+  }
+  .ruang > * > :nth-child(4) {
+    animation-delay: 150ms;
+  }
+  .muncul {
+    animation: muncul 340ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  /* Bilah tumbuh dari kiri ke nilainya. */
+  .tumbuh {
+    transform-box: fill-box;
+    transform-origin: left;
+    animation: tumbuh 620ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  .tumbuh:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .tumbuh:nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .tumbuh:nth-child(4) {
+    animation-delay: 180ms;
+  }
+  .tumbuh:nth-child(n + 5) {
+    animation-delay: 240ms;
+  }
+  .tumbuh-tegak {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: tumbuh-tegak 620ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  /* Penanda status berdenyut sekali saat statusnya berganti. */
+  .tanda {
+    animation: tanda 420ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  }
+  .kilau-sisi {
+    animation: kilau-sisi 700ms ease-in-out 3 both;
+  }
+  .button-primary,
+  .button-secondary {
+    transition: background-color 150ms, border-color 150ms, scale 120ms;
+  }
+  :is(.button-primary, .button-secondary):active:not(:disabled) {
+    scale: 0.975;
+  }
+}
+.kilau-sisi {
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes muncul {
+  from {
+    opacity: 0;
+    translate: 0 0.6rem;
+  }
+}
+@keyframes tumbuh {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes tumbuh-tegak {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes tanda {
+  from {
+    scale: 0.2;
+  }
+}
+@keyframes kilau-sisi {
+  50% {
+    opacity: 0.75;
+  }
+}

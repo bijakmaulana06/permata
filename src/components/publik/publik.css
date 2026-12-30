@@ -1,0 +1,283 @@
+/* Website publik. Urutan lapisan: langit (-20), judul pembuka (0), kanvas (10), isi (20), navigasi (40). */
+.publik {
+  position: relative;
+  overflow-x: clip;
+  /* Lapisan bernilai negatif harus tetap berada di atas latar body. */
+  isolation: isolate;
+}
+.publik-langit,
+.publik-cadangan,
+.publik-kanvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+.publik-langit {
+  z-index: -20;
+  background: linear-gradient(180deg, #cfdfe8 0%, #eaf0f0 42%, #faf8f5 78%);
+}
+.publik-kanvas {
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 900ms ease-out;
+}
+.publik[data-gl="on"] .publik-kanvas {
+  opacity: 1;
+}
+/* Gambar diam sampai WebGL siap, atau seterusnya bila WebGL tidak ada. */
+.publik-cadangan {
+  position: absolute;
+  bottom: auto;
+  height: 100svh;
+  z-index: -10;
+  background: url("/publik/pembuka.webp") right bottom / cover no-repeat;
+}
+.publik[data-gl="on"] .publik-cadangan {
+  opacity: 0;
+  transition: opacity 900ms ease-out;
+}
+@media (max-width: 767px) {
+  .publik-cadangan {
+    background-image: url("/publik/pembuka-tegak.webp");
+  }
+}
+
+.publik section {
+  position: relative;
+}
+.publik :is(.judul-1, .judul-2) {
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.judul-1 {
+  font-size: clamp(2.65rem, 6.7vw, 7rem);
+}
+.judul-2 {
+  font-size: clamp(2.1rem, 4.7vw, 4.75rem);
+}
+.judul-3 {
+  font-size: clamp(1.6rem, 2.7vw, 2.6rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+/*
+ * Tirai lembut di antara kanvas dan teks. Di layar lebar tirai mengisi seluruh tinggi layar dari sisi teks
+ * dan mengikuti kamera, sehingga tidak ada tepi kotak. Di layar tegak, `.kabut` menjadi pita selebar layar.
+ */
+.publik-tirai {
+  --kiri: 0;
+  --kanan: 0;
+  --tirai: 248 248 245;
+  --atas: 207 223 232;
+}
+.publik:not([data-siap]) .publik-tirai {
+  display: none;
+}
+.publik-tirai > * {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+}
+.tirai-kiri,
+.tirai-kanan {
+  --arah: 90deg;
+  opacity: var(--kiri);
+  background: linear-gradient(
+    var(--arah),
+    rgb(var(--tirai)) 0%,
+    rgb(var(--tirai) / 0.96) 22%,
+    rgb(var(--tirai) / 0.8) 34%,
+    rgb(var(--tirai) / 0.45) 46%,
+    rgb(var(--tirai) / 0.15) 57%,
+    rgb(var(--tirai) / 0) 68%
+  );
+}
+.tirai-kanan {
+  --arah: 270deg;
+  opacity: var(--kanan);
+}
+/* Isi yang digulir memudar sebelum mencapai pil navigasi. */
+.publik-tirai > .tirai-atas {
+  bottom: auto;
+  height: 6.25rem;
+  z-index: 30;
+  background: linear-gradient(180deg, rgb(var(--atas)) 0%, rgb(var(--atas) / 0.96) 52%, rgb(var(--atas) / 0.6) 74%, rgb(var(--atas) / 0) 100%);
+}
+.publik-tirai > .tirai-putih {
+  --atas: 255 255 255;
+  opacity: 0;
+  transition: opacity 160ms linear;
+}
+.publik-tirai[data-lembar-penuh] > .tirai-putih {
+  opacity: 1;
+}
+.kabut {
+  position: relative;
+}
+@media (max-width: 1023px), (max-aspect-ratio: 1/1) {
+  .kabut::before {
+    --kabut: 248 248 245;
+    content: "";
+    position: absolute;
+    inset: -8rem -100vw;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgb(var(--kabut) / 0) 0,
+      rgb(var(--kabut) / 0.3) 2.5rem,
+      rgb(var(--kabut) / 0.86) 7rem,
+      rgb(var(--kabut) / 0.86) calc(100% - 7rem),
+      rgb(var(--kabut) / 0.3) calc(100% - 2.5rem),
+      rgb(var(--kabut) / 0) 100%
+    );
+  }
+  /* Teks penutup: pita berhenti tepat di atas bangunan. */
+  .kabut-pendek::before {
+    bottom: -1rem;
+  }
+  .malam .kabut::before {
+    --kabut: 20 29 39;
+  }
+}
+
+/* Bagian malam: teks terang. Latar pekat hanya dipakai bila skrip tidak berjalan. */
+.malam {
+  color: #faf8f5;
+}
+.malam .redup {
+  color: #d5d9dd;
+}
+.malam :focus-visible {
+  outline-color: #faf8f5;
+}
+.publik:not([data-siap]) .malam {
+  background: #1d2733;
+}
+.tombol-terang {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  padding-inline: 1.25rem;
+  font-weight: 600;
+  background: #faf8f5;
+  color: #16181d;
+  transition: background-color 150ms;
+}
+.tombol-terang:hover {
+  background: #fff;
+}
+
+/* Navigasi pil */
+.pil {
+  background: rgb(255 255 255 / 0.94);
+  border: 1px solid rgb(22 24 29 / 0.1);
+  border-radius: 999px;
+}
+
+/* Lempeng segmen contoh: yang aktif melebar, yang lain menyempit. */
+.lempeng {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+}
+@media (min-width: 1024px) {
+  .rak-lempeng {
+    position: relative;
+    display: flex;
+    gap: 0.5rem;
+    height: 29.5rem;
+  }
+  .lempeng {
+    flex: 0 0 5.25rem;
+  }
+  .lempeng[data-aktif="true"] {
+    flex: 1 1 auto;
+  }
+  .judul-tegak {
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+  }
+}
+
+/* Sintaks: enam fase bertumpuk di panggung yang menempel. */
+.fase-isi {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+/* Fase baru langsung pekat; hanya posisinya yang bergerak, jadi tidak pernah ada dua fase setengah terlihat. */
+.fase-isi[data-aktif="true"] {
+  visibility: visible;
+  animation: fase-masuk 180ms ease-out;
+}
+@keyframes fase-masuk {
+  from {
+    translate: 0 0.6rem;
+  }
+}
+
+/* Laci formulir */
+.laci-latar {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgb(22 24 29 / 0.45);
+}
+.laci {
+  position: fixed;
+  inset-block: 0;
+  right: 0;
+  z-index: 60;
+  width: min(100%, 36rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #fff;
+  color: #16181d;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .laci[data-state="open"] {
+    animation: laci-masuk 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .laci-latar[data-state="open"] {
+    animation: latar-masuk 200ms ease-out;
+  }
+}
+@keyframes laci-masuk {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes latar-masuk {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .publik *,
+  .publik *::before {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Aturan Lenis yang dibutuhkan saat pengguliran halus aktif. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}

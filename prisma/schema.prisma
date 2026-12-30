@@ -1,0 +1,1067 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// Klien yang sama untuk Cloudflare Workers. Dipilih saat build lewat next.config.ts.
+generator workers {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma-workers"
+  runtime  = "cloudflare"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────── 1. Akun, peran, kelas, tim ─────────────────────────
+
+enum Role {
+  STUDENT
+  LECTURER
+  COORDINATOR_ADMIN
+  /// Mengatur kunci dan layanan. Tidak dapat membuka data kelas.
+  DEVELOPER
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?
+  role          Role      @default(STUDENT)
+  /// Akun simulasi. Tidak pernah boleh membaca atau menulis data kelas nyata.
+  isDemoSandbox Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts           Account[]
+  sessions           Session[]
+  teaching           ClassLecturer[]
+  enrollments        Enrollment[]
+  teamMemberships    TeamMembership[]
+  ledTeams           Team[]              @relation("TeamLeader")
+  segmentWatches     SegmentWatch[]
+  quizAttempts       QuizAttempt[]
+  questionProgress   QuestionProgress[]
+  readingMarks       ReadingMark[]
+  forumPosts         ForumPost[]
+  unitReadiness      UnitReadiness[]
+  meetingProgress    MeetingProgress[]
+  notifications      Notification[]
+  reminderJobs       ReminderJob[]
+  receivedScores     SkillScore[]        @relation("ScoreStudent")
+  givenScores        SkillScore[]        @relation("ScoreAssessor")
+  skillResults       SkillStageResult[]  @relation("ResultStudent")
+  finalizedResults   SkillStageResult[]  @relation("ResultFinalizer")
+  improvementActions ImprovementAction[]
+  uasPortfolios      UasPortfolio[]
+  assignedTasks      TeamTask[]
+  submittedWorks     TeamStageWork[]
+  uploadedFiles      WorkFile[]
+  workEdits          WorkEditLog[]
+  peerReviews        PeerReview[]
+  stageEvaluations   StageEvaluation[]
+  sentTeacherInvites TeacherInvite[]
+  productValidations ProductValidation[]
+  moderatedStories   Story[]
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  sessionToken String   @id
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+model Classroom {
+  id            String    @id @default(cuid())
+  name          String
+  courseName    String
+  semester      String
+  joinCode      String    @unique
+  isDemoSandbox Boolean   @default(false)
+  archivedAt    DateTime?
+  createdAt     DateTime  @default(now())
+
+  lecturers     ClassLecturer[]
+  enrollments   Enrollment[]
+  invites       ClassInvite[]
+  stages        Stage[]
+  meetings      Meeting[]
+  units         Unit[]
+  teams         Team[]
+  forumPosts    ForumPost[]
+  uasPortfolios UasPortfolio[]
+
+  @@index([isDemoSandbox])
+}
+
+model ClassLecturer {
+  classId String
+  userId  String
+  class   Classroom @relation(fields: [classId], references: [id], onDelete: Cascade)
+  user    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([classId, userId])
+  @@index([userId])
+}
+
+enum ReminderChoice {
+  EVENING_BEFORE
+  MORNING_OF
+  DAY_BEFORE
+  OFF
+}
+
+model Enrollment {
+  id             String         @id @default(cuid())
+  classId        String
+  userId         String
+  studentNumber  String?
+  isActive       Boolean        @default(true)
+  reminderChoice ReminderChoice @default(EVENING_BEFORE)
+  joinedAt       DateTime       @default(now())
+  class          Classroom      @relation(fields: [classId], references: [id], onDelete: Cascade)
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([classId, userId])
+  @@index([userId])
+}
+
+/// Undangan mahasiswa lewat daftar email dosen.
+model ClassInvite {
+  id         String    @id @default(cuid())
+  classId    String
+  email      String
+  acceptedAt DateTime?
+  createdAt  DateTime  @default(now())
+  class      Classroom @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@unique([classId, email])
+}
+
+model Team {
+  id            String  @id @default(cuid())
+  classId       String
+  number        Int
+  name          String
+  leaderId      String?
+  productTitle  String?
+  productBrief  String?
+  targetGrade   String?
+  partnerSchool String?
+
+  class           Classroom        @relation(fields: [classId], references: [id], onDelete: Cascade)
+  leader          User?            @relation("TeamLeader", fields: [leaderId], references: [id], onDelete: SetNull)
+  members         TeamMembership[]
+  works           TeamStageWork[]
+  tasks           TeamTask[]
+  reviewsGiven    PeerReviewPair[] @relation("ReviewerTeam")
+  reviewsReceived PeerReviewPair[] @relation("TargetTeam")
+
+  @@unique([classId, number])
+}
+
+/// Riwayat keanggotaan sekaligus log perpindahan: baris lama ditutup lewat
+/// `leftAt`, baris baru dibuka. Skor 4C melekat pada mahasiswa, bukan tim.
+model TeamMembership {
+  id        String    @id @default(cuid())
+  teamId    String
+  userId    String
+  duty      String?
+  joinedAt  DateTime  @default(now())
+  leftAt    DateTime?
+  movedById String?
+  moveNote  String?
+  team      Team      @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([teamId, leftAt])
+  @@index([userId, leftAt])
+}
+
+// ───────────────────────── 2. Kurikulum dan materi ─────────────────────────
+
+model Stage {
+  id               String    @id @default(cuid())
+  classId          String
+  number           Int
+  name             String
+  /// Target skor 4C tahap ini: 2,0 / 2,5 / 3,0 / 3,0.
+  target           Decimal   @db.Decimal(3, 2)
+  deliverable      String
+  requirement      String
+  evaluationWindow String
+  /// Setelah tenggat ini Dosen boleh menekan "Tetapkan Skor Akhir".
+  assessmentDueAt  DateTime?
+
+  class              Classroom           @relation(fields: [classId], references: [id], onDelete: Cascade)
+  meetings           Meeting[]
+  scores             SkillScore[]
+  results            SkillStageResult[]
+  improvementActions ImprovementAction[]
+  works              TeamStageWork[]
+  tasks              TeamTask[]
+  reviewPairs        PeerReviewPair[]
+
+  @@unique([classId, number])
+}
+
+model Meeting {
+  id           String    @id @default(cuid())
+  classId      String
+  stageId      String
+  number       Int
+  title        String
+  shortTitle   String
+  objective    String
+  output       String
+  materialNote String
+  note         String?
+  durationMin  Int       @default(150)
+  startsAt     DateTime?
+  /// Waktu materi dibuka untuk mahasiswa. Null berarti belum dibagikan.
+  opensAt      DateTime?
+
+  class        Classroom         @relation(fields: [classId], references: [id], onDelete: Cascade)
+  stage        Stage             @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  activities   MeetingActivity[]
+  agenda       AgendaItem[]
+  units        MeetingUnit[]
+  progress     MeetingProgress[]
+  openingItems OpeningPlanItem[]
+  reminderJobs ReminderJob[]
+
+  @@unique([classId, number])
+  @@index([startsAt])
+}
+
+enum Moment {
+  BEFORE
+  DURING
+  AFTER
+}
+
+model MeetingActivity {
+  id          String        @id @default(cuid())
+  meetingId   String
+  moment      Moment
+  label       String
+  description String
+  tools       String
+  skills      String
+  meeting     Meeting       @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  phases      SyntaxPhase[]
+
+  @@unique([meetingId, moment])
+}
+
+/// Alur kelas 150 menit.
+model AgendaItem {
+  id          String  @id @default(cuid())
+  meetingId   String
+  order       Int
+  title       String
+  description String
+  minutes     Int
+  meeting     Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+
+  @@unique([meetingId, order])
+}
+
+/// Enam fase sintaks. Master global, dipakai website publik dan LMS.
+model SyntaxPhase {
+  number       Int               @id
+  name         String
+  moment       Moment
+  duration     String
+  lecturerRole String
+  studentRole  String
+  technology   String
+  skills       String[]
+  activities   MeetingActivity[]
+}
+
+model Unit {
+  id          String @id @default(cuid())
+  classId     String
+  number      Int
+  title       String
+  description String
+  fieldTask   String
+
+  class      Classroom       @relation(fields: [classId], references: [id], onDelete: Cascade)
+  meetings   MeetingUnit[]
+  video      UnitVideo?
+  readings   Reading[]
+  forumPosts ForumPost[]
+  readiness  UnitReadiness[]
+
+  @@unique([classId, number])
+}
+
+/// Tautan fleksibel pertemuan dan unit. `isRequired` menentukan unit yang
+/// dihitung dalam status Siap untuk pertemuan itu.
+model MeetingUnit {
+  meetingId  String
+  unitId     String
+  isRequired Boolean @default(true)
+  meeting    Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  unit       Unit    @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@id([meetingId, unitId])
+  @@index([unitId])
+}
+
+enum VideoSource {
+  YOUTUBE
+  MP4
+  HLS
+  /// Papan teks bergerak. Dipakai selama berkas video asli belum tersedia.
+  CAPTION_BOARD
+}
+
+model UnitVideo {
+  id            String         @id @default(cuid())
+  unitId        String         @unique
+  source        VideoSource
+  url           String?
+  durationSec   Int
+  maxSegmentSec Int            @default(240)
+  unit          Unit           @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  segments      VideoSegment[]
+  questions     Question[]
+}
+
+/// Penanda waktu non-destruktif di atas satu video utuh.
+model VideoSegment {
+  id         String         @id @default(cuid())
+  videoId    String
+  order      Int
+  title      String
+  startSec   Int
+  endSec     Int
+  transcript String[]
+  video      UnitVideo      @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  question   Question?
+  watches    SegmentWatch[]
+
+  @@unique([videoId, order])
+}
+
+enum QuestionKind {
+  SEGMENT
+  CLOSING
+}
+
+model Question {
+  id           String             @id @default(cuid())
+  videoId      String
+  kind         QuestionKind
+  segmentId    String?            @unique
+  prompt       String
+  video        UnitVideo          @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  segment      VideoSegment?      @relation(fields: [segmentId], references: [id], onDelete: Cascade)
+  options      QuestionOption[]
+  attempts     QuizAttempt[]
+  progress     QuestionProgress[]
+  openingItems OpeningPlanItem[]
+
+  @@index([videoId])
+}
+
+model QuestionOption {
+  id         String        @id @default(cuid())
+  questionId String
+  order      Int
+  label      String
+  isCorrect  Boolean
+  feedback   String
+  question   Question      @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  attempts   QuizAttempt[]
+
+  @@unique([questionId, order])
+}
+
+model Reading {
+  id                 String        @id @default(cuid())
+  unitId             String
+  title              String
+  body               String
+  discussionQuestion String?
+  references         String?
+  unit               Unit          @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  marks              ReadingMark[]
+
+  @@index([unitId])
+}
+
+// ───────────────────────── 3. Kemajuan, forum, pengingat ─────────────────────────
+
+model SegmentWatch {
+  userId        String
+  segmentId     String
+  maxWatchedSec Int          @default(0)
+  completedAt   DateTime?
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  segment       VideoSegment @relation(fields: [segmentId], references: [id], onDelete: Cascade)
+
+  @@id([userId, segmentId])
+  @@index([segmentId])
+}
+
+/// Riwayat tiap percobaan. Batas 3x dijaga oleh @@unique dan mesin aturan.
+model QuizAttempt {
+  id         String         @id @default(cuid())
+  userId     String
+  questionId String
+  optionId   String
+  attemptNo  Int
+  isCorrect  Boolean
+  createdAt  DateTime       @default(now())
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question   Question       @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  option     QuestionOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId, attemptNo])
+  @@index([questionId])
+}
+
+enum QuestionStatus {
+  OPEN
+  PASSED
+  NEEDS_GUIDANCE
+}
+
+model QuestionProgress {
+  userId     String
+  questionId String
+  attempts   Int            @default(0)
+  status     QuestionStatus @default(OPEN)
+  resolvedAt DateTime?
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question   Question       @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@id([userId, questionId])
+  @@index([questionId, status])
+}
+
+model ReadingMark {
+  userId    String
+  readingId String
+  readAt    DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reading   Reading  @relation(fields: [readingId], references: [id], onDelete: Cascade)
+
+  @@id([userId, readingId])
+  @@index([readingId])
+}
+
+model ForumPost {
+  id           String            @id @default(cuid())
+  classId      String
+  unitId       String
+  authorId     String
+  body         String
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  class        Classroom         @relation(fields: [classId], references: [id], onDelete: Cascade)
+  unit         Unit              @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  author       User              @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  openingItems OpeningPlanItem[]
+
+  @@index([unitId, authorId])
+  @@index([classId])
+}
+
+/// Hasil hitung status Siap yang disimpan supaya dasbor kelas cepat.
+model UnitReadiness {
+  userId                String
+  unitId                String
+  isReady               Boolean   @default(false)
+  readyAt               DateTime?
+  /// Nomor segmen untuk sub-status "Siap — Perlu Penguatan Segmen X".
+  reinforcementSegments Int[]
+  closingNeedsGuidance  Boolean   @default(false)
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unit                  Unit      @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@id([userId, unitId])
+  @@index([unitId, isReady])
+}
+
+/// Status satu faset Permata (1 faset = 1 pertemuan).
+enum FacetStatus {
+  LOCKED
+  ACTIVE
+  COMPLETED
+  NEEDS_GUIDANCE
+}
+
+model MeetingProgress {
+  userId      String
+  meetingId   String
+  status      FacetStatus @default(LOCKED)
+  completedAt DateTime?
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  meeting     Meeting     @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+
+  @@id([userId, meetingId])
+  @@index([meetingId])
+}
+
+/// Rencana 15 menit pembuka: soal kuis atau pertanyaan forum.
+model OpeningPlanItem {
+  id          String     @id @default(cuid())
+  meetingId   String
+  order       Int
+  minutes     Int        @default(5)
+  questionId  String?
+  forumPostId String?
+  meeting     Meeting    @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  question    Question?  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  forumPost   ForumPost? @relation(fields: [forumPostId], references: [id], onDelete: Cascade)
+
+  @@unique([meetingId, order])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  title     String
+  body      String
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+}
+
+enum ReminderOrigin {
+  SCHEDULED
+  LECTURER
+}
+
+enum ReminderStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+model ReminderJob {
+  id           String         @id @default(cuid())
+  userId       String
+  meetingId    String
+  origin       ReminderOrigin
+  /// Kunci idempoten: satu pengingat terjadwal per mahasiswa per pertemuan.
+  dedupeKey    String         @unique
+  scheduledFor DateTime
+  message      String
+  status       ReminderStatus @default(PENDING)
+  tries        Int            @default(0)
+  lastError    String?
+  sentAt       DateTime?
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  meeting      Meeting        @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+
+  @@index([status, scheduledFor])
+}
+
+// ───────────────────────── 4. Rubrik dinamis dan skor 4C ─────────────────────────
+
+enum SkillKey {
+  CRITICAL_THINKING
+  CREATIVITY
+  COMMUNICATION
+  COLLABORATION
+}
+
+model Skill {
+  key        SkillKey            @id
+  order      Int                 @unique
+  name       String
+  indicators SkillIndicator[]
+  levels     SkillLevel[]
+  stageFocus SkillStageFocus[]
+  results    SkillStageResult[]
+  actions    ImprovementAction[]
+}
+
+model SkillIndicator {
+  id          String       @id @default(cuid())
+  skillKey    SkillKey
+  order       Int
+  name        String
+  description String
+  skill       Skill        @relation(fields: [skillKey], references: [key], onDelete: Restrict)
+  scores      SkillScore[]
+
+  @@unique([skillKey, order])
+}
+
+model SkillLevel {
+  skillKey   SkillKey
+  score      Int
+  label      String
+  descriptor String
+  skill      Skill    @relation(fields: [skillKey], references: [key], onDelete: Cascade)
+
+  @@id([skillKey, score])
+}
+
+/// Perilaku yang diamati dan sumber bukti per keterampilan per tahap.
+model SkillStageFocus {
+  skillKey    SkillKey
+  stageNumber Int
+  performance String
+  evidence    String
+  skill       Skill    @relation(fields: [skillKey], references: [key], onDelete: Cascade)
+
+  @@id([skillKey, stageNumber])
+}
+
+enum ScoreSource {
+  LECTURER
+  PEER
+  SELF
+}
+
+model SkillScore {
+  id          String         @id @default(cuid())
+  studentId   String
+  stageId     String
+  indicatorId String
+  assessorId  String
+  source      ScoreSource
+  score       Int
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  student     User           @relation("ScoreStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  assessor    User           @relation("ScoreAssessor", fields: [assessorId], references: [id], onDelete: Cascade)
+  stage       Stage          @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  indicator   SkillIndicator @relation(fields: [indicatorId], references: [id], onDelete: Restrict)
+
+  @@unique([studentId, stageId, indicatorId, assessorId, source])
+  @@index([stageId, studentId])
+  @@index([assessorId])
+}
+
+enum SkillResultStatus {
+  WAITING_LECTURER
+  WAITING_PEER
+  /// Sebagian sejawat sudah menilai; angka masih bisa bergeser.
+  PROVISIONAL
+  FINAL
+}
+
+model SkillStageResult {
+  studentId     String
+  stageId       String
+  skillKey      SkillKey
+  lecturerAvg   Decimal?          @db.Decimal(4, 2)
+  peerAvg       Decimal?          @db.Decimal(4, 2)
+  selfAvg       Decimal?          @db.Decimal(4, 2)
+  finalScore    Decimal?          @db.Decimal(4, 2)
+  peerCount     Int               @default(0)
+  status        SkillResultStatus @default(WAITING_LECTURER)
+  metTarget     Boolean?
+  /// Terisi bila Dosen memakai "Tetapkan Skor Akhir" setelah tenggat.
+  finalizedById String?
+  finalizedAt   DateTime?
+  updatedAt     DateTime          @updatedAt
+  student       User              @relation("ResultStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  finalizedBy   User?             @relation("ResultFinalizer", fields: [finalizedById], references: [id], onDelete: SetNull)
+  stage         Stage             @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  skill         Skill             @relation(fields: [skillKey], references: [key], onDelete: Restrict)
+
+  @@id([studentId, stageId, skillKey])
+  @@index([stageId, metTarget])
+}
+
+model ImprovementAction {
+  id          String    @id @default(cuid())
+  studentId   String
+  stageId     String
+  skillKey    SkillKey
+  requestNote String?
+  action      String?
+  visibleAt   String?
+  requestedAt DateTime  @default(now())
+  submittedAt DateTime?
+  student     User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  stage       Stage     @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  skill       Skill     @relation(fields: [skillKey], references: [key], onDelete: Restrict)
+
+  @@unique([studentId, stageId, skillKey])
+}
+
+model UasPortfolio {
+  id          String             @id @default(cuid())
+  classId     String
+  studentId   String
+  reflection  String?
+  externalUrl String?
+  /// Terisi = terkunci Read-Only sampai Dosen membuka kembali.
+  submittedAt DateTime?
+  reopenedAt  DateTime?
+  class       Classroom          @relation(fields: [classId], references: [id], onDelete: Cascade)
+  student     User               @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  items       UasPortfolioItem[]
+
+  @@unique([classId, studentId])
+}
+
+model UasPortfolioItem {
+  id          String       @id @default(cuid())
+  portfolioId String
+  order       Int
+  title       String
+  note        String?
+  isComplete  Boolean      @default(false)
+  portfolio   UasPortfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+
+  @@unique([portfolioId, order])
+}
+
+// ───────────────────────── 5. Ruang tim, evaluasi, validasi ─────────────────────────
+
+model TeamTask {
+  id         String    @id @default(cuid())
+  teamId     String
+  stageId    String
+  title      String
+  assigneeId String?
+  doneAt     DateTime?
+  team       Team      @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  stage      Stage     @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  assignee   User?     @relation(fields: [assigneeId], references: [id], onDelete: SetNull)
+
+  @@index([teamId, stageId])
+}
+
+enum WorkStatus {
+  DRAFT
+  /// Read-Only berstempel waktu.
+  SUBMITTED
+  REVISION_REQUESTED
+  /// Veto Guru Mitra: Wajib Revisi Darurat.
+  EMERGENCY_REVISION
+  PASSED
+}
+
+model TeamStageWork {
+  id              String              @id @default(cuid())
+  teamId          String
+  stageId         String
+  status          WorkStatus          @default(DRAFT)
+  tpackContent    String              @default("")
+  tpackPedagogy   String              @default("")
+  tpackTechnology String              @default("")
+  externalUrl     String?
+  submittedAt     DateTime?
+  submittedById   String?
+  updatedAt       DateTime            @updatedAt
+  team            Team                @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  stage           Stage               @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  submittedBy     User?               @relation(fields: [submittedById], references: [id], onDelete: SetNull)
+  aiNotes         AiNote[]
+  files           WorkFile[]
+  edits           WorkEditLog[]
+  revisions       RevisionEntry[]
+  evaluations     StageEvaluation[]
+  invites         TeacherInvite[]
+  validations     ProductValidation[]
+
+  @@unique([teamId, stageId])
+}
+
+model AiNote {
+  id           String        @id @default(cuid())
+  workId       String
+  tool         String
+  assistedPart String
+  verification String
+  createdAt    DateTime      @default(now())
+  work         TeamStageWork @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  @@index([workId])
+}
+
+enum FileStatus {
+  UPLOADING
+  READY
+}
+
+/// Berkas di Cloudflare R2. Isinya tidak pernah melewati server aplikasi.
+model WorkFile {
+  id          String        @id @default(cuid())
+  workId      String
+  uploaderId  String?
+  objectKey   String        @unique
+  uploadId    String?
+  fileName    String
+  contentType String
+  sizeBytes   Int
+  partSize    Int
+  status      FileStatus    @default(UPLOADING)
+  createdAt   DateTime      @default(now())
+  completedAt DateTime?
+  work        TeamStageWork @relation(fields: [workId], references: [id], onDelete: Cascade)
+  uploader    User?         @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
+
+  @@index([workId, status])
+}
+
+model WorkEditLog {
+  id        String        @id @default(cuid())
+  workId    String
+  userId    String?
+  field     String
+  before    String?
+  after     String?
+  createdAt DateTime      @default(now())
+  work      TeamStageWork @relation(fields: [workId], references: [id], onDelete: Cascade)
+  user      User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([workId, createdAt])
+}
+
+enum ValidatorKind {
+  LECTURER
+  PARTNER_TEACHER
+}
+
+model RevisionEntry {
+  id        String        @id @default(cuid())
+  workId    String
+  source    ValidatorKind
+  feedback  String
+  decision  String?
+  reason    String?
+  createdAt DateTime      @default(now())
+  work      TeamStageWork @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  @@index([workId])
+}
+
+/// Telaah silang: satu tim menelaah tepat satu tim lain per tahap.
+model PeerReviewPair {
+  id             String       @id @default(cuid())
+  stageId        String
+  reviewerTeamId String
+  targetTeamId   String
+  stage          Stage        @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  reviewerTeam   Team         @relation("ReviewerTeam", fields: [reviewerTeamId], references: [id], onDelete: Cascade)
+  targetTeam     Team         @relation("TargetTeam", fields: [targetTeamId], references: [id], onDelete: Cascade)
+  reviews        PeerReview[]
+
+  @@unique([stageId, reviewerTeamId])
+  @@unique([stageId, targetTeamId])
+}
+
+/// `authorId` hanya boleh dikirim ke layar Dosen. Tim penerima melihat "Rekan Kelas".
+model PeerReview {
+  id         String         @id @default(cuid())
+  pairId     String
+  authorId   String
+  praise     String
+  suggestion String
+  createdAt  DateTime       @default(now())
+  pair       PeerReviewPair @relation(fields: [pairId], references: [id], onDelete: Cascade)
+  author     User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@unique([pairId, authorId])
+}
+
+/// Lima indikator Evaluasi Tahap untuk setiap tahap.
+model StageIndicator {
+  id          String                 @id @default(cuid())
+  stageNumber Int
+  order       Int
+  name        String
+  evidence    String
+  criterion   String
+  assessor    String
+  scores      StageEvaluationScore[]
+
+  @@unique([stageNumber, order])
+}
+
+/// Setiap penilaian ulang membuat baris baru, sehingga riwayat keputusan utuh.
+model StageEvaluation {
+  id          String                 @id @default(cuid())
+  workId      String
+  round       Int
+  evaluatorId String?
+  percent     Int
+  hasScoreOne Boolean
+  passed      Boolean
+  note        String?
+  decidedAt   DateTime               @default(now())
+  work        TeamStageWork          @relation(fields: [workId], references: [id], onDelete: Cascade)
+  evaluator   User?                  @relation(fields: [evaluatorId], references: [id], onDelete: SetNull)
+  scores      StageEvaluationScore[]
+
+  @@unique([workId, round])
+}
+
+model StageEvaluationScore {
+  evaluationId String
+  indicatorId  String
+  score        Int
+  evaluation   StageEvaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  indicator    StageIndicator  @relation(fields: [indicatorId], references: [id], onDelete: Restrict)
+
+  @@id([evaluationId, indicatorId])
+}
+
+/// Undangan Guru Mitra tanpa akun. Hanya hash token yang disimpan.
+model TeacherInvite {
+  id          String             @id @default(cuid())
+  workId      String
+  tokenHash   String             @unique
+  teacherName String
+  email       String?
+  school      String?
+  invitedById String?
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime           @default(now())
+  work        TeamStageWork      @relation(fields: [workId], references: [id], onDelete: Cascade)
+  invitedBy   User?              @relation(fields: [invitedById], references: [id], onDelete: SetNull)
+  validation  ProductValidation?
+
+  @@index([workId])
+}
+
+model ValidationAspect {
+  id          String                   @id @default(cuid())
+  order       Int                      @unique
+  name        String
+  description String
+  scores      ProductValidationScore[]
+}
+
+enum FeasibilityCategory {
+  VERY_FEASIBLE
+  FEASIBLE_MINOR
+  FAIR_NEEDS_REVISION
+  NOT_FEASIBLE
+  /// Veto keselamatan: Tidak Layak / Wajib Revisi Materi.
+  HAZARD_VETO
+}
+
+model ProductValidation {
+  id               String                   @id @default(cuid())
+  workId           String
+  kind             ValidatorKind
+  inviteId         String?                  @unique
+  lecturerId       String?
+  percent          Decimal                  @db.Decimal(5, 2)
+  category         FeasibilityCategory
+  hasHazard        Boolean                  @default(false)
+  hazardNote       String?
+  /// Diisi Dosen setelah materi berbahaya diperbaiki.
+  hazardResolvedAt DateTime?
+  submittedAt      DateTime                 @default(now())
+  work             TeamStageWork            @relation(fields: [workId], references: [id], onDelete: Cascade)
+  invite           TeacherInvite?           @relation(fields: [inviteId], references: [id], onDelete: SetNull)
+  lecturer         User?                    @relation(fields: [lecturerId], references: [id], onDelete: SetNull)
+  scores           ProductValidationScore[]
+
+  @@index([workId, kind])
+}
+
+model ProductValidationScore {
+  validationId String
+  aspectId     String
+  score        Int
+  suggestion   String?
+  validation   ProductValidation @relation(fields: [validationId], references: [id], onDelete: Cascade)
+  aspect       ValidationAspect  @relation(fields: [aspectId], references: [id], onDelete: Restrict)
+
+  @@id([validationId, aspectId])
+}
+
+// ───────────────────────── 6. Cerita Penerapan publik ─────────────────────────
+
+enum StoryStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Story {
+  id             String      @id @default(cuid())
+  name           String
+  institution    String
+  email          String
+  role           String
+  context        String
+  body           String
+  attachmentKey  String?
+  attachmentName String?
+  attachmentSize Int?
+  status         StoryStatus @default(PENDING)
+  moderationNote String?
+  moderatedById  String?
+  moderatedAt    DateTime?
+  isDemoSandbox  Boolean     @default(false)
+  createdAt      DateTime    @default(now())
+  moderatedBy    User?       @relation(fields: [moderatedById], references: [id], onDelete: SetNull)
+
+  @@index([status, isDemoSandbox, createdAt])
+}
+
+// ───────────────────────── 7. Pengaturan layanan ─────────────────────────
+
+/// Isian halaman Developer. Nilainya selalu terenkripsi, lihat `src/server/settings.ts`.
+model ServiceSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+/// Riwayat perubahan, tanpa nilai lama maupun baru.
+model ServiceSettingLog {
+  id        String   @id @default(cuid())
+  actor     String
+  action    String
+  keys      String[]
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

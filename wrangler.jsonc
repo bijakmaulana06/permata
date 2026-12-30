@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "permata",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "permata" }],
+  "d1_databases": [
+    // `database_id` diisi saat pertama kali deploy. Untuk uji di PC, nilai ini tidak dipakai.
+    { "binding": "DB", "database_name": "permata", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "d1" }
+  ],
+  // Salinan ke D1, pemeriksaan Supabase, dan pengingat email.
+  "triggers": { "crons": ["* * * * *"] },
+  "observability": { "enabled": true }
+}

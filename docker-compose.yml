@@ -1,0 +1,53 @@
+name: ${PERMATA_NAMA:-permata}
+
+x-database: &database
+  DATABASE_URL: postgresql://permata:${POSTGRES_PASSWORD:?Isi POSTGRES_PASSWORD di .env}@postgres:5432/permata
+
+services:
+  postgres:
+    image: postgres:16-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: permata
+      POSTGRES_DB: permata
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U permata -d permata"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Migrasi dan data dasar dijalankan sendiri setiap kali menyala.
+  app:
+    image: ${PERMATA_IMAGE:-permata:dasar}
+    build: { context: ., target: app }
+    restart: unless-stopped
+    env_file: .env
+    environment: *database
+    ports:
+      # Hanya untuk komputer ini, atau reverse proxy (Caddy atau Nginx) di server yang sama.
+      - "127.0.0.1:${PERMATA_PORT:-3000}:3000"
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+
+  cron-worker:
+    image: ${PERMATA_IMAGE:-permata:dasar}
+    pull_policy: never
+    restart: unless-stopped
+    command: ["node", "scripts/cron.mjs"]
+    environment:
+      CRON_TARGET: http://app:3000
+      CRON_SECRET: ${CRON_SECRET:?Isi CRON_SECRET di .env}
+    depends_on:
+      app: { condition: service_healthy }
+
+volumes:
+  postgres-data:

@@ -1,0 +1,84 @@
+{
+  "name": "permata-app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "postinstall": "prisma generate",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.mts",
+    "db:local": "node scripts/local-db.mjs",
+    "db:setup": "prisma migrate deploy && tsx prisma/seed.ts",
+    "test:d1": "vitest run --config vitest.d1.config.mts",
+    "test:sync": "vitest run --config vitest.sync.config.mts",
+    "d1:skema": "tsx scripts/d1-schema.mts",
+    "workers": "node scripts/workers.mjs",
+    "workers:build": "node scripts/workers-build.mjs",
+    "akun": "tsx scripts/create-account.mts"
+  },
+  "dependencies": {
+    "@auth/prisma-adapter": "^2.11.3",
+    "@aws-sdk/client-s3": "^3.1197.0",
+    "@aws-sdk/s3-request-presigner": "^3.1197.0",
+    "@gsap/react": "^2.1.2",
+    "@opennextjs/cloudflare": "^1.21.2",
+    "@prisma/adapter-d1": "^7.10.1",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "exceljs": "^4.4.0",
+    "gsap": "^3.15.1",
+    "hls.js": "^1.7.5",
+    "lenis": "^1.3.32",
+    "next": "16.5.3",
+    "next-auth": "^5.0.0-beta.32",
+    "nodemailer": "^11.4.0",
+    "pg": "^8.23.1",
+    "radix-ui": "^1.10.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "resend": "^6.51.2",
+    "three": "^0.188.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^24.19.5",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.188.0",
+    "dotenv": "^18.0.10",
+    "embedded-postgres": "^16.16.0-beta.19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "prisma": "^7.10.1",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true,
+    "@embedded-postgres/windows-x64@16.16.0-beta.19": true
+  },
+  "overrides": {
+    "next-auth": {
+      "nodemailer": "$nodemailer"
+    },
+    "@auth/core": {
+      "nodemailer": "$nodemailer"
+    }
+  }
+}

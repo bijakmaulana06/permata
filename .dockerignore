@@ -1,0 +1,15 @@
+.env*
+!.env.example
+.git
+.local-db
+.next
+node_modules
+src/generated
+docker
+assets-src
+tests
+*.log
+*.tsbuildinfo
+.dev.vars
+.wrangler
+.open-next

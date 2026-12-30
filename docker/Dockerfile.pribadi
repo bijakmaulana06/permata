@@ -1,0 +1,6 @@
+# Image dasar ditambah akun Developer dan isian layanan yang tetap terenkripsi.
+# Jangan pernah dibagikan atau diunggah ke registry publik.
+ARG BASE=permata:dasar
+FROM ${BASE}
+ENV DEVELOPER_CONFIG=/app/setup/developer.json
+COPY --chown=node:node --chmod=400 developer.json ./setup/developer.json

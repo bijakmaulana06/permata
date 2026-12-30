@@ -1,0 +1,848 @@
+[
+ {
+  "no": 1,
+  "t": "Hakikat bahan ajar dan landasan pedagogi",
+  "p": "Unit 1, dipakai pada pertemuan 1 untuk menjelaskan ciri bahan ajar inovatif.",
+  "a": "Tulis satu kalimat yang menjelaskan kebutuhan siapa yang dijawab bahan ajar tim Anda dan apa yang baru bagi kelas itu.",
+  "S": [
+   {
+    "n": "Sumber, media, dan bahan ajar",
+    "m": 3,
+    "cap": [
+     "Sumber belajar adalah apa saja yang dapat dipelajari siswa, misalnya pasar.",
+     "Media adalah alat penyampai pesan, misalnya kartu bilangan.",
+     "Bahan ajar memuat tujuan, isi, kegiatan, dan asesmen yang runtut."
+    ],
+    "q": "Mana yang termasuk bahan ajar?",
+    "o": [
+     [
+      "Kebun sekolah",
+      0,
+      "Kebun adalah sumber belajar. Belum ada tujuan dan urutan kegiatannya."
+     ],
+     [
+      "LKPD dengan tujuan, kegiatan, dan soal",
+      1,
+      "Tepat. Isinya runtut dan bisa memeriksa pemahaman siswa."
+     ],
+     [
+      "Kartu bilangan tanpa petunjuk",
+      0,
+      "Kartu itu media. Ia menjadi bagian bahan ajar bila disertai tujuan dan kegiatan."
+     ]
+    ]
+   },
+   {
+    "n": "Tiga syarat inovatif",
+    "m": 3,
+    "cap": [
+     "Bahan ajar inovatif menjawab kebutuhan yang nyata.",
+     "Ia membawa unsur baru bagi kelas yang memakainya.",
+     "Ia membuat pengalaman belajar menjadi lebih baik."
+    ],
+    "q": "Produk mana yang paling inovatif?",
+    "o": [
+     [
+      "LKPD cetak dari permainan tradisional setempat",
+      1,
+      "Tepat. Produk ini dekat dengan siswa dan membawa cara belajar baru bagi kelasnya."
+     ],
+     [
+      "Salinan buku teks dalam bentuk PDF",
+      0,
+      "Bentuknya digital, tetapi cara belajarnya tetap sama."
+     ],
+     [
+      "Aplikasi yang tidak bisa dibuka di sekolah mitra",
+      0,
+      "Produk yang tidak bisa dipakai belum menjawab kebutuhan siswa."
+     ]
+    ]
+   },
+   {
+    "n": "Menuntun kodrat anak",
+    "m": 2,
+    "cap": [
+     "Ki Hadjar Dewantara memandang pendidikan sebagai upaya menuntun kodrat anak.",
+     "Kodrat alam berkaitan dengan lingkungan dan budaya anak.",
+     "Kodrat zaman berkaitan dengan tuntutan masanya."
+    ],
+    "q": "Tim memakai cerita sungai untuk siswa yang tinggal di tepi sungai. Apa yang diperhatikan?",
+    "o": [
+     [
+      "Kodrat zaman",
+      0,
+      "Kodrat zaman berkaitan dengan tuntutan masa, misalnya kecakapan digital."
+     ],
+     [
+      "Jumlah halaman",
+      0,
+      "Jumlah halaman tidak menjelaskan mengapa cerita itu dipilih."
+     ],
+     [
+      "Kodrat alam",
+      1,
+      "Tepat. Cerita itu berangkat dari lingkungan dan budaya anak."
+     ]
+    ]
+   },
+   {
+    "n": "Tiga semboyan",
+    "m": 3,
+    "cap": [
+     "Ing ngarsa sung tuladha: bahan ajar memberi contoh yang jelas.",
+     "Ing madya mangun karsa: bahan ajar membangkitkan kemauan dan gagasan.",
+     "Tut wuri handayani: bantuan dikurangi bertahap agar siswa mandiri."
+    ],
+    "q": "LKPD memberi petunjuk lengkap di awal, lalu menguranginya. Semboyan mana yang tampak?",
+    "o": [
+     [
+      "Tut wuri handayani",
+      1,
+      "Tepat. Bantuan dikurangi agar siswa makin mandiri."
+     ],
+     [
+      "Ing ngarsa sung tuladha",
+      0,
+      "Semboyan ini tampak pada contoh yang jelas di bagian awal."
+     ],
+     [
+      "Ing madya mangun karsa",
+      0,
+      "Semboyan ini tampak pada kegiatan yang membangkitkan gagasan siswa."
+     ]
+    ]
+   },
+   {
+    "n": "Soal penutup",
+    "m": 0,
+    "cap": [
+     "Inovatif tidak harus digital. Mulailah dari kebutuhan siswa."
+    ],
+    "q": "Sekolah mitra hanya punya dua gawai. Bentuk bahan ajar mana yang dipilih?",
+    "o": [
+     [
+      "Aplikasi, karena lebih modern",
+      0,
+      "Sebagian besar siswa tidak akan bisa memakainya."
+     ],
+     [
+      "Bentuk yang bisa dipakai semua siswa",
+      1,
+      "Tepat. Pilihan bentuk mengikuti kebutuhan dan kondisi sekolah."
+     ],
+     [
+      "Menunggu sampai jumlah gawai cukup",
+      0,
+      "Kebutuhan belajar siswa tidak perlu menunggu gawai."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "no": 2,
+  "t": "Perkembangan anak usia SD",
+  "p": "Unit 2, dipakai pada pertemuan 2 untuk memilih bahan ajar sesuai usia siswa.",
+  "a": "Pilih satu halaman buku siswa, lalu tandai bagian yang terlalu abstrak, terlalu panjang, atau terlalu mudah bagi kelas sasaran.",
+  "S": [
+   {
+    "n": "Cara berpikir",
+    "m": 3,
+    "cap": [
+     "Siswa kelas rendah berpikir melalui benda dan pengalaman langsung.",
+     "Siswa kelas tinggi mampu mengelompokkan dan menalar hal konkret.",
+     "Mulailah dari benda nyata, lalu gambar, lalu simbol."
+    ],
+    "q": "Siswa kelas I belum memahami penjumlahan. Dari mana memulainya?",
+    "o": [
+     [
+      "Dari lambang tambah dan sama dengan",
+      0,
+      "Simbol lebih mudah dipahami setelah siswa punya pengalaman dengan bendanya."
+     ],
+     [
+      "Dari benda yang bisa dihitung",
+      1,
+      "Tepat. Siswa kelas rendah berpikir melalui benda dan pengalaman langsung."
+     ],
+     [
+      "Dari pengertian penjumlahan",
+      0,
+      "Pengertian masih terlalu abstrak sebagai langkah pertama."
+     ]
+    ]
+   },
+   {
+    "n": "Bahasa dan membaca",
+    "m": 3,
+    "cap": [
+     "Di kelas rendah, siswa masih belajar membaca.",
+     "Di kelas tinggi, siswa membaca untuk belajar.",
+     "Panjang teks dan bantuan kosakata mengikuti kemampuan itu."
+    ],
+    "q": "Teks mana yang cocok untuk kelas II?",
+    "o": [
+     [
+      "Teks pendek yang juga dibacakan",
+      1,
+      "Tepat. Kosakata lisan siswa kelas rendah lebih kaya daripada kemampuan bacanya."
+     ],
+     [
+      "Teks informasi dua halaman",
+      0,
+      "Teks sepanjang itu lebih cocok untuk kelas tinggi dengan bantuan kosakata."
+     ],
+     [
+      "Daftar istilah beserta pengertiannya",
+      0,
+      "Daftar istilah tidak memberi pengalaman atau cerita yang bisa dibayangkan siswa."
+     ]
+    ]
+   },
+   {
+    "n": "Perasaan dan pertemanan",
+    "m": 3,
+    "cap": [
+     "Anak usia sekolah membangun rasa mampu ketika usahanya berhasil.",
+     "Di kelas tinggi, siswa makin peka terhadap perbandingan.",
+     "Sediakan keberhasilan kecil dan hindari peringkat terbuka."
+    ],
+    "q": "Bagaimana menampilkan kemajuan siswa kelas V?",
+    "o": [
+     [
+      "Peringkat kelas di papan depan",
+      0,
+      "Peringkat terbuka dapat membuat siswa yang tertinggal merasa tidak mampu."
+     ],
+     [
+      "Daftar nama yang belum selesai",
+      0,
+      "Daftar ini mempermalukan siswa tanpa membantu belajarnya."
+     ],
+     [
+      "Kemajuan siswa dibanding hasil sebelumnya",
+      1,
+      "Tepat. Siswa melihat usahanya membuahkan hasil."
+     ]
+    ]
+   },
+   {
+    "n": "Tahap menurut Piaget",
+    "m": 2,
+    "cap": [
+     "Sebagian besar siswa SD berada pada tahap praoperasional dan operasional konkret.",
+     "Pada usia sekitar 7 sampai 11 tahun, anak menalar secara logis tentang hal nyata.",
+     "Penalaran tentang gagasan abstrak mulai berkembang sekitar usia 11 tahun."
+    ],
+    "q": "Apa yang umumnya sudah bisa dilakukan siswa berusia 9 tahun?",
+    "o": [
+     [
+      "Menalar gagasan abstrak tanpa contoh",
+      0,
+      "Kemampuan ini umumnya mulai berkembang sekitar usia 11 tahun."
+     ],
+     [
+      "Menalar secara logis tentang benda nyata",
+      1,
+      "Tepat. Ini ciri tahap operasional konkret."
+     ],
+     [
+      "Mengenal dunia hanya lewat indra dan gerak",
+      0,
+      "Ini ciri tahap sensorimotor, sekitar usia 0 sampai 2 tahun."
+     ]
+    ]
+   },
+   {
+    "n": "Soal penutup",
+    "m": 0,
+    "cap": [
+     "Batas usia dalam teori adalah perkiraan. Pengalaman dan budaya anak ikut berpengaruh."
+    ],
+    "q": "Kemampuan siswa di kelas berbeda dari perkiraan teori. Apa pegangan tim?",
+    "o": [
+     [
+      "Data observasi kelas",
+      1,
+      "Tepat. Teori membantu membaca data, bukan menggantikannya."
+     ],
+     [
+      "Batas usia di dalam buku",
+      0,
+      "Batas usia itu hanya perkiraan."
+     ],
+     [
+      "Pendapat terbanyak di dalam tim",
+      0,
+      "Pendapat tim tetap perlu didukung bukti dari kelas."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "no": 3,
+  "t": "Teori belajar",
+  "p": "Unit 3, dipakai pada pertemuan 3 untuk menentukan apa yang diamati di kelas.",
+  "a": "Pilih dua teori yang paling sesuai dengan kebutuhan sekolah mitra, lalu tuliskan satu bagian produk yang mewujudkan masing-masing.",
+  "S": [
+   {
+    "n": "Memilih teori",
+    "m": 3,
+    "cap": [
+     "Tidak ada satu teori yang cukup untuk semua tujuan.",
+     "Pilih teori sesuai hal yang dipelajari dan kesiapan siswa.",
+     "Setiap teori punya kekuatan dan batasnya."
+    ],
+    "q": "Siswa perlu lancar fakta perkalian. Kegiatan mana yang sesuai dengan behaviorisme?",
+    "o": [
+     [
+      "Percobaan untuk menyimpulkan sendiri",
+      0,
+      "Kegiatan ini lebih dekat dengan konstruktivisme."
+     ],
+     [
+      "Ruang memilih kegiatan dan refleksi",
+      0,
+      "Kegiatan ini lebih dekat dengan humanisme."
+     ],
+     [
+      "Latihan bertahap dengan umpan balik segera",
+      1,
+      "Tepat. Latihan dan penguatan cocok untuk kelancaran fakta."
+     ]
+    ]
+   },
+   {
+    "n": "Tiga cara menyajikan",
+    "m": 3,
+    "cap": [
+     "Enaktif: siswa melipat kertas menjadi dua bagian sama besar.",
+     "Ikonik: siswa melihat gambar lingkaran yang dibagi dua.",
+     "Simbolik: siswa menulis lambang pecahan."
+    ],
+    "q": "Mana urutan yang tepat untuk mengenalkan setengah?",
+    "o": [
+     [
+      "Melipat kertas, melihat gambar, menulis lambang",
+      1,
+      "Tepat. Urutannya enaktif, ikonik, lalu simbolik."
+     ],
+     [
+      "Menulis lambang, melihat gambar, melipat kertas",
+      0,
+      "Lambang datang sebelum siswa punya pengalaman, sehingga sulit dimaknai."
+     ],
+     [
+      "Melihat gambar, menulis lambang, melipat kertas",
+      0,
+      "Pengalaman langsung sebaiknya menjadi awal, bukan akhir."
+     ]
+    ]
+   },
+   {
+    "n": "Zona perkembangan terdekat",
+    "m": 2,
+    "cap": [
+     "Ada hal yang sudah dapat dilakukan anak sendiri.",
+     "Ada hal yang dapat dilakukannya dengan bantuan.",
+     "Jarak di antara keduanya disebut zona perkembangan terdekat."
+    ],
+    "q": "Soal mana yang berada di zona perkembangan terdekat?",
+    "o": [
+     [
+      "Soal yang sudah bisa dikerjakan sendiri",
+      0,
+      "Soal ini berguna untuk latihan, tetapi sudah berada di luar zona itu."
+     ],
+     [
+      "Soal yang selesai dengan petunjuk teman",
+      1,
+      "Tepat. Siswa berhasil karena ada bantuan yang sesuai."
+     ],
+     [
+      "Soal yang tetap gagal meskipun dibantu",
+      0,
+      "Soal ini masih terlalu jauh dari kemampuan siswa."
+     ]
+    ]
+   },
+   {
+    "n": "Mengurangi bantuan",
+    "m": 3,
+    "cap": [
+     "Mulailah dengan contoh soal yang dikerjakan lengkap.",
+     "Lanjutkan dengan soal yang sebagian langkahnya dikosongkan.",
+     "Kurangi petunjuk sampai siswa mengerjakan soal sendiri."
+    ],
+    "q": "Siswa sudah mempelajari contoh lengkap. Apa langkah berikutnya?",
+    "o": [
+     [
+      "Soal mandiri tanpa petunjuk",
+      0,
+      "Lompatannya terlalu jauh. Bantuan dikurangi sedikit demi sedikit."
+     ],
+     [
+      "Contoh yang sama diulang",
+      0,
+      "Siswa perlu mulai mencoba, bukan hanya melihat lagi."
+     ],
+     [
+      "Soal serupa dengan sebagian langkah kosong",
+      1,
+      "Tepat. Siswa mulai bekerja sambil tetap mendapat bantuan."
+     ]
+    ]
+   },
+   {
+    "n": "Soal penutup",
+    "m": 0,
+    "cap": [
+     "Teori dipakai sebagai alasan keputusan, sehingga harus terlihat pada produk."
+    ],
+    "q": "Tim memakai dua teori dalam satu produk. Apa syaratnya?",
+    "o": [
+     [
+      "Setiap teori terlihat pada bagian produk yang jelas",
+      1,
+      "Tepat. Tim bisa menunjukkan bagian yang mewujudkan masing-masing teori."
+     ],
+     [
+      "Kedua teori cukup disebut dalam laporan",
+      0,
+      "Penyebutan saja belum menunjukkan pengaruhnya pada produk."
+     ],
+     [
+      "Salah satu teori harus dihapus",
+      0,
+      "Dua teori boleh dipakai bila tujuannya berbeda."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "no": 4,
+  "t": "Keragaman siswa dan pembelajaran inklusif",
+  "p": "Unit 4, dipakai pada pertemuan 4 sebagai kacamata saat mengamati kelas.",
+  "a": "Sebutkan dua kelompok kebutuhan yang tampak saat observasi dan satu penyesuaian untuk masing-masing.",
+  "S": [
+   {
+    "n": "Perbedaan di satu kelas",
+    "m": 2,
+    "cap": [
+     "Siswa berbeda dalam kesiapan, minat, bahasa, dan budaya.",
+     "Sebagian siswa juga punya kebutuhan khusus.",
+     "Bahan ajar yang baik mengantisipasi perbedaan itu."
+    ],
+    "q": "Kapan tim mulai memikirkan perbedaan siswa?",
+    "o": [
+     [
+      "Setelah ada siswa yang gagal",
+      0,
+      "Siswa sudah terlanjur kesulitan sebelum dibantu."
+     ],
+     [
+      "Sejak bahan ajar dirancang",
+      1,
+      "Tepat. Penyesuaian lebih mudah disiapkan sejak awal."
+     ],
+     [
+      "Saat menyusun soal ujian",
+      0,
+      "Pada saat itu kegiatan belajarnya sudah selesai."
+     ]
+    ]
+   },
+   {
+    "n": "Konten, proses, dan produk",
+    "m": 3,
+    "cap": [
+     "Konten: teks tersedia dalam versi pendek dan lengkap.",
+     "Proses: sebagian siswa memakai kartu petunjuk, yang lain langsung mencoba.",
+     "Produk: siswa memilih cara menunjukkan pemahamannya."
+    ],
+    "q": "Siswa boleh menjawab lewat gambar, tulisan, atau penjelasan lisan. Apa yang disesuaikan?",
+    "o": [
+     [
+      "Konten",
+      0,
+      "Konten berkaitan dengan isi yang dipelajari, misalnya panjang teks."
+     ],
+     [
+      "Tujuan belajar",
+      0,
+      "Tujuan tetap sama untuk semua siswa."
+     ],
+     [
+      "Produk",
+      1,
+      "Tepat. Siswa memilih cara menunjukkan pemahamannya."
+     ]
+    ]
+   },
+   {
+    "n": "Tiga pertanyaan UDL",
+    "m": 3,
+    "cap": [
+     "Keterlibatan: mengapa siswa mau belajar dan bertahan?",
+     "Penyajian: apakah isi dapat diakses lebih dari satu cara?",
+     "Aksi dan ekspresi: bagaimana siswa menunjukkan pemahamannya?"
+    ],
+    "q": "Teks disertai gambar dan audio. Prinsip mana yang diterapkan?",
+    "o": [
+     [
+      "Penyajian",
+      1,
+      "Tepat. Isi yang sama dapat diakses lebih dari satu cara."
+     ],
+     [
+      "Keterlibatan",
+      0,
+      "Keterlibatan berkaitan dengan kemauan belajar, misalnya pilihan tema."
+     ],
+     [
+      "Aksi dan ekspresi",
+      0,
+      "Prinsip ini berkaitan dengan cara siswa menjawab."
+     ]
+    ]
+   },
+   {
+    "n": "Hati-hati dengan gaya belajar",
+    "m": 2,
+    "cap": [
+     "Siswa sering diberi label visual, auditori, atau kinestetik.",
+     "Tinjauan Pashler dkk. tidak menemukan bukti memadai untuk mencocokkan pengajaran dengan label itu.",
+     "Pakailah beragam cara penyajian untuk semua siswa."
+    ],
+    "q": "Apa yang sebaiknya dilakukan tim?",
+    "o": [
+     [
+      "Membagi kelompok visual dan auditori",
+      0,
+      "Label ini belum didukung bukti yang memadai."
+     ],
+     [
+      "Memakai beragam penyajian untuk semua siswa",
+      1,
+      "Tepat. Semua siswa mendapat lebih dari satu jalan untuk memahami."
+     ],
+     [
+      "Memilih satu penyajian saja",
+      0,
+      "Satu cara penyajian menutup jalan bagi sebagian siswa."
+     ]
+    ]
+   },
+   {
+    "n": "Soal penutup",
+    "m": 0,
+    "cap": [
+     "Bantuan yang terbuka bagi siapa saja terasa wajar untuk dipakai."
+    ],
+    "q": "Bagaimana menyediakan versi bantuan tanpa membuat siswa merasa dibedakan?",
+    "o": [
+     [
+      "Memberi tanda khusus pada lembar bantuan",
+      0,
+      "Tanda itu membuat pemakainya mudah dikenali."
+     ],
+     [
+      "Membagikannya kepada siswa bernilai rendah",
+      0,
+      "Cara ini menandai siswa berdasarkan nilainya."
+     ],
+     [
+      "Menyediakan kartu petunjuk untuk siapa saja",
+      1,
+      "Tepat. Siswa mengambilnya ketika membutuhkan."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "no": 5,
+  "t": "Kesiapan dan kesulitan belajar",
+  "p": "Unit 5, dipakai pada pertemuan 5 untuk menafsirkan temuan lapangan.",
+  "a": "Untuk setiap kebutuhan utama, tulis gejala, dugaan penyebab, dan data yang mendukungnya.",
+  "S": [
+   {
+    "n": "Gejala dan penyebab",
+    "m": 3,
+    "cap": [
+     "Nilai yang rendah baru menunjukkan gejala.",
+     "Pengetahuan awal sangat menentukan apa yang dapat dipelajari berikutnya.",
+     "Analisis kebutuhan mencari penyebab kesulitan."
+    ],
+    "q": "“Nilai pecahan siswa rendah.” Kalimat ini menyatakan apa?",
+    "o": [
+     [
+      "Gejala",
+      1,
+      "Tepat. Penyebabnya masih perlu dicari."
+     ],
+     [
+      "Penyebab",
+      0,
+      "Kalimat itu belum menjelaskan mengapa nilainya rendah."
+     ],
+     [
+      "Kebutuhan yang siap dipakai",
+      0,
+      "Kebutuhan baru bisa dirumuskan setelah penyebabnya jelas."
+     ]
+    ]
+   },
+   {
+    "n": "Miskonsepsi",
+    "m": 3,
+    "cap": [
+     "Siswa membawa pengetahuan lama ke materi baru.",
+     "Pengetahuan tentang bilangan bulat bisa terbawa ke pecahan.",
+     "Gambar yang mempertentangkan dugaan membantu siswa memeriksa ulang."
+    ],
+    "q": "Mengapa siswa mengira seperempat lebih besar dari setengah?",
+    "o": [
+     [
+      "Ia belum mengenal angka 4",
+      0,
+      "Ia mengenal angkanya, tetapi memaknainya seperti bilangan bulat."
+     ],
+     [
+      "Ia membandingkan 4 dan 2 seperti bilangan bulat",
+      1,
+      "Tepat. Ini miskonsepsi dari pengetahuan sebelumnya."
+     ],
+     [
+      "Ia kurang teliti",
+      0,
+      "Kesalahan yang sama dan berulang biasanya punya alasan."
+     ]
+    ]
+   },
+   {
+    "n": "Data yang memastikan",
+    "m": 3,
+    "cap": [
+     "Dugaan penyebab perlu diperiksa dengan data.",
+     "Minta siswa menggambar, menjelaskan alasan, atau mencoba ulang.",
+     "Pilih data yang bisa membedakan dua kemungkinan."
+    ],
+    "q": "Siswa gagal mengerjakan soal cerita. Data apa yang dicari lebih dulu?",
+    "o": [
+     [
+      "Nilai rapor semester lalu",
+      0,
+      "Nilai rapor tidak menunjukkan letak kesulitannya."
+     ],
+     [
+      "Jumlah latihan di rumah",
+      0,
+      "Jumlah latihan belum membedakan hambatan membaca dan berhitung."
+     ],
+     [
+      "Hasilnya ketika soal dibacakan",
+      1,
+      "Tepat. Bila hasilnya membaik, hambatannya ada pada membaca."
+     ]
+    ]
+   },
+   {
+    "n": "Asesmen awal singkat",
+    "m": 2,
+    "cap": [
+     "Asesmen awal tidak perlu panjang.",
+     "Pakailah tiga soal prasyarat, satu gambar, atau satu pertanyaan lisan.",
+     "Hasilnya dipakai untuk menentukan titik awal bahan ajar."
+    ],
+    "q": "Mana asesmen awal yang cukup singkat dan berguna?",
+    "o": [
+     [
+      "Tiga soal prasyarat",
+      1,
+      "Tepat. Singkat, tetapi menunjukkan kesiapan siswa."
+     ],
+     [
+      "Ujian berisi 40 soal",
+      0,
+      "Terlalu panjang untuk memeriksa titik awal."
+     ],
+     [
+      "Laporan tertulis dari siswa",
+      0,
+      "Laporan lebih menguji menulis daripada pengetahuan prasyarat."
+     ]
+    ]
+   },
+   {
+    "n": "Soal penutup",
+    "m": 0,
+    "cap": [
+     "Kesulitan yang menetap di banyak pelajaran perlu dibicarakan dengan guru kelas."
+    ],
+    "q": "Seorang siswa kesulitan di hampir semua pelajaran. Apa yang Anda lakukan?",
+    "o": [
+     [
+      "Menyimpulkan gangguan belajarnya",
+      0,
+      "Mahasiswa tidak mendiagnosis siswa."
+     ],
+     [
+      "Membicarakannya dengan guru kelas",
+      1,
+      "Tepat. Guru kelas mengenal siswa dan tahu langkah lanjutannya."
+     ],
+     [
+      "Mengabaikannya karena di luar topik",
+      0,
+      "Temuan itu penting bagi siswa dan perlu disampaikan."
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "no": 8,
+  "t": "Bahasa, literasi, dan aktivitas siswa",
+  "p": "Unit 8, dipakai pada pertemuan 9 untuk menulis isi dan petunjuk pada draf 1.",
+  "a": "Minta seorang siswa membaca satu petunjuk dan melakukannya tanpa bantuan. Perbaiki bagian yang membuatnya berhenti.",
+  "S": [
+   {
+    "n": "Kalimat pendek",
+    "m": 3,
+    "cap": [
+     "Siswa tidak dapat belajar dari teks yang tidak dapat dibacanya.",
+     "Tulis kalimat pendek dengan satu gagasan.",
+     "Bacakan keras-keras. Kalimat yang membuat Anda berhenti di tengah perlu dipecah."
+    ],
+    "q": "Kalimat mana yang paling mudah dipahami siswa SD?",
+    "o": [
+     [
+      "Proses penguapan terjadi dikarenakan adanya peningkatan suhu.",
+      0,
+      "Susunannya formal dan istilahnya belum dijelaskan."
+     ],
+     [
+      "Air yang terkena panas matahari berubah menjadi uap.",
+      1,
+      "Tepat. Kalimatnya pendek, konkret, dan memuat satu gagasan."
+     ],
+     [
+      "Penguapan adalah perubahan wujud yang dipengaruhi kalor.",
+      0,
+      "Istilah seperti perubahan wujud dan kalor perlu dijelaskan lebih dulu."
+     ]
+    ]
+   },
+   {
+    "n": "Kata konkret",
+    "m": 2,
+    "cap": [
+     "Pilih kata yang bisa dibayangkan siswa.",
+     "Jelaskan istilah baru saat pertama kali muncul.",
+     "Ambil contoh dari lingkungan siswa."
+    ],
+    "q": "Kata penyebut pertama kali muncul di halaman 4. Apa yang Anda lakukan?",
+    "o": [
+     [
+      "Menjelaskannya saat itu juga dengan gambar",
+      1,
+      "Tepat. Istilah baru dijelaskan ketika siswa membutuhkannya."
+     ],
+     [
+      "Menaruh artinya di daftar istilah halaman akhir",
+      0,
+      "Siswa harus membolak-balik halaman, sehingga mudah kehilangan alur."
+     ],
+     [
+      "Menghindari istilah itu di seluruh buku",
+      0,
+      "Siswa tetap perlu mengenal istilahnya. Yang dijaga adalah cara memperkenalkannya."
+     ]
+    ]
+   },
+   {
+    "n": "Satu perintah, satu tindakan",
+    "m": 3,
+    "cap": [
+     "Petunjuk yang panjang membuat siswa melewatkan langkah.",
+     "Tulis satu perintah untuk satu tindakan.",
+     "Sapa siswa secara langsung dan hangat."
+    ],
+    "q": "“Lipat kertas, warnai satu bagian, lalu bandingkan dengan temanmu.” Bagaimana memperbaikinya?",
+    "o": [
+     [
+      "Menebalkan seluruh kalimat",
+      0,
+      "Huruf tebal menarik perhatian, tetapi tiga tindakannya tetap menumpuk."
+     ],
+     [
+      "Menambahkan gambar hiasan di sampingnya",
+      0,
+      "Hiasan yang tidak mendukung tujuan justru menambah beban siswa."
+     ],
+     [
+      "Menulisnya sebagai tiga langkah terpisah",
+      1,
+      "Tepat. Siswa dapat menyelesaikan satu tindakan sebelum melanjutkan."
+     ]
+    ]
+   },
+   {
+    "n": "Kegiatan yang aktif",
+    "m": 3,
+    "cap": [
+     "Bahan ajar yang aktif meminta siswa berbuat sesuatu dengan informasi.",
+     "Urutkan dari mengamati, mencoba, mendiskusikan, sampai membuat.",
+     "Setiap dua atau tiga halaman, sediakan kegiatan yang hasilnya terlihat."
+    ],
+    "q": "Halaman 5 sampai 8 hanya berisi bacaan. Apa perbaikan yang tepat?",
+    "o": [
+     [
+      "Menyisipkan kegiatan melipat dan membandingkan kertas",
+      1,
+      "Tepat. Siswa langsung memakai informasi yang baru dibacanya."
+     ],
+     [
+      "Mengganti warna latar setiap halaman",
+      0,
+      "Tampilannya berubah, tetapi siswa tetap hanya membaca."
+     ],
+     [
+      "Menambah satu halaman ringkasan",
+      0,
+      "Ringkasan membantu mengulang, tetapi siswa belum berbuat sesuatu."
+     ]
+    ]
+   },
+   {
+    "n": "Soal penutup",
+    "m": 0,
+    "cap": [
+     "Catat setiap penggunaan AI dalam lampiran: alat, bagian yang dibantu, dan pemeriksaan tim."
+    ],
+    "q": "Tim memakai AI untuk menyusun cerita pembuka. Apa yang wajib dilakukan?",
+    "o": [
+     [
+      "Cukup menyebutkannya saat presentasi",
+      0,
+      "Catatan tertulis diperlukan agar penggunaannya bisa diperiksa."
+     ],
+     [
+      "Mencatat alat, bagian yang dibantu, dan pemeriksaan tim",
+      1,
+      "Tepat. Ketiganya masuk lampiran draf 1."
+     ],
+     [
+      "Tidak perlu dicatat bila kalimatnya sudah diubah",
+      0,
+      "Bantuan AI tetap dicatat meskipun hasilnya sudah disunting."
+     ]
+    ]
+   }
+  ]
+ }
+]
