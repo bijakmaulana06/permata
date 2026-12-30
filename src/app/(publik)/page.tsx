@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
+import { Hedvig_Letters_Serif } from "next/font/google";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { SAMPLE_TOPIC } from "@/components/publik/contoh-segmen";
+import { Chapters, type Chapter } from "@/components/publik/babak";
 import { SampleSegment } from "@/components/publik/coba-segmen";
 import { StoryDrawer } from "@/components/publik/formulir-cerita";
 import { ReadinessChecklist } from "@/components/publik/kesiapan";
 import { ExampleSheet } from "@/components/publik/lembar-contoh";
+import { Words } from "@/components/publik/kata";
+import { Sheet } from "@/components/publik/lembar";
 import { Nav } from "@/components/publik/navigasi";
 import { Stage } from "@/components/publik/panggung";
 import { PACKAGE_SLUG, TOOLKIT, toolkitHref } from "@/components/publik/perangkat";
@@ -28,45 +32,66 @@ export const metadata: Metadata = {
     "Model pembelajaran untuk calon guru SD: video pendek berkuis sebelum kelas, kerja tim saat tatap muka, dan perangkat siap pakai untuk dosen.",
 };
 
+/** Huruf judul dengan sudut seperti pahatan. Hanya dimuat di website publik. */
+const chiseled = Hedvig_Letters_Serif({ variable: "--font-judul", subsets: ["latin"] });
+
 const WIDE = "mx-auto max-w-[88rem] px-5 sm:px-10";
 
 /** Arti bentuk bangunan. Setiap bagian merujuk ke cara kerja model, bukan hiasan. */
-const MEANINGS = [
+const CHAPTERS: Chapter[] = [
+  {
+    id: "makna",
+    anchor: "makna",
+    side: "kiri",
+    title: "Batu menjadi permata, sisi demi sisi",
+    text: "Permata berkilau karena setiap sisinya dikerjakan. Kesiapan calon guru tumbuh dengan cara yang sama.",
+  },
   {
     id: "makna-1",
+    side: "kiri",
     title: "Enam belas sisi, enam belas pertemuan",
     text: "Delapan dinding bawah menopang: memahami siswa, lalu merancang. Delapan panel atap menaungi: membuat, menguji, dan membawa karya ke sekolah.",
   },
   {
     id: "makna-2",
+    side: "kiri",
     title: "Cahayanya datang dari dalam",
     text: "Perpustakaan di tengah adalah persiapan sebelum kelas. Kaca membuatnya terlihat, sehingga dosen tahu siapa yang siap dan siapa yang perlu ditemani.",
   },
   {
     id: "makna-3",
+    side: "kiri",
     title: "Rangkanya adalah tim",
     text: "Tidak ada sisi yang berdiri sendiri. Setiap anggota memegang satu bagian, dan bangunan tegak karena semuanya tersambung.",
   },
   {
     id: "makna-4",
+    side: "kiri",
     title: "Mahkotanya terbuka",
     text: "Karya tidak berhenti di kampus. Bahan ajar yang sudah diperiksa guru mitra keluar dari sini, menuju siswa SD.",
   },
-];
-
-const PILLARS = [
+  {
+    id: "landasan",
+    anchor: "model",
+    side: "kanan",
+    title: "Tiga landasan menopang satu bangunan",
+    text: "Atap, perpustakaan, dan rangka kacanya dapat dilepas satu per satu. Begitu pula cara model ini disusun.",
+  },
   {
     id: "landasan-1",
+    side: "kanan",
     title: "TPACK",
     text: "Isi, cara mengajar, dan teknologi diputuskan bersama. Mahasiswa menuliskan alasan untuk ketiganya pada setiap produk.",
   },
   {
     id: "landasan-2",
+    side: "kanan",
     title: "Segmentasi",
     text: "Video 8 sampai 12 menit dibagi menjadi bagian 2 sampai 3 menit. Satu gagasan selesai diolah sebelum gagasan berikutnya datang.",
   },
   {
     id: "landasan-3",
+    side: "kanan",
     title: "Teknologi persuasif",
     text: "Pengingat dan kemajuan yang terlihat mengajak mahasiswa bersiap. Waktu pengingat dipilih oleh mahasiswa sendiri.",
   },
@@ -84,17 +109,19 @@ export default async function Home() {
   if (phases.length === 0 && (await isSetupOpen(db))) redirect("/siapkan");
 
   return (
-    <Stage>
+    <Stage className={chiseled.variable}>
       <a href="#pembuka" className="button-primary fixed top-3 left-3 z-50 -translate-y-24 focus:translate-y-0">
         Lewati ke isi
       </a>
       <Nav />
       <main>
-        <section id="pembuka" className="min-h-[118svh]">
+        <section id="pembuka" className="min-h-svh">
           <CameraPoint id="pembuka" />
           <div className={`${WIDE} relative flex min-h-svh flex-col pt-[6.5rem] pb-8 sm:pt-32`}>
-            <h1 className="judul-1 relative z-0 max-w-[10.5em]">Kelas calon guru SD, siap sebelum dimulai</h1>
-            <p className="relative z-20 mt-5 max-w-[30rem] text-[1.0625rem] leading-relaxed sm:mt-7 sm:text-xl">
+            <h1 className="judul-1 pembuka-judul relative z-0 max-w-[11em]">
+              <Words>Kelas calon guru SD, siap sebelum dimulai</Words>
+            </h1>
+            <p className="relative z-20 isi-besar mt-5 max-w-[30rem] sm:mt-7">
               Mahasiswa belajar lewat video pendek berkuis. Tatap muka dipakai untuk merancang bahan ajar bersama tim.
             </p>
             <div className="relative z-20 mt-6 flex flex-wrap gap-3 sm:mt-8">
@@ -108,11 +135,13 @@ export default async function Home() {
           </div>
         </section>
 
-        <section id="coba" className="pb-[20svh]">
+        <section id="coba" className="pb-[6svh]">
           <CameraPoint id="coba" />
           <div className={`${WIDE} relative z-20 pt-24`}>
             <SampleSegment>
-              <h2 className="judul-2 max-w-3xl">Belajar satu bagian, lalu jawab satu soal</h2>
+              <h2 className="judul-2 singkap max-w-3xl">
+                <Words>Belajar satu bagian, lalu jawab satu soal</Words>
+              </h2>
               <p className="mt-4 mb-5 max-w-xl text-lg">
                 Topik contoh: {SAMPLE_TOPIC}. Papan teks ini menggantikan video 2 sampai 3 menit di ruang belajar.
               </p>
@@ -120,65 +149,27 @@ export default async function Home() {
           </div>
         </section>
 
-        <section id="makna" className="pb-[30svh]">
-          <CameraPoint id="makna" />
-          <div className={`${WIDE} relative z-20`}>
-            <div className="flex min-h-[130svh] items-start pt-[58svh] lg:pt-[32svh]">
-              <div className="kabut max-w-xl lg:max-w-[27rem] xl:max-w-xl">
-                <h2 className="judul-2">Batu menjadi permata, sisi demi sisi</h2>
-                <p className="mt-5 max-w-md text-lg sm:text-xl">
-                  Permata berkilau karena setiap sisinya dikerjakan. Kesiapan calon guru tumbuh dengan cara yang sama.
-                </p>
-              </div>
-            </div>
-            {MEANINGS.map((meaning) => (
-              <div key={meaning.id} className="relative flex min-h-[110svh] items-end pb-[22svh] lg:items-center lg:pb-[10svh]">
-                <CameraPoint id={meaning.id} />
-                <div className="kabut max-w-xl lg:max-w-[27rem] xl:max-w-xl">
-                  <h3 className="judul-2">{meaning.title}</h3>
-                  <p className="mt-5 max-w-md text-lg sm:text-xl">{meaning.text}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section id="model">
-          <CameraPoint id="landasan" />
-          <div className={`${WIDE} relative z-20`}>
-            <div className="flex min-h-svh items-end pb-[12svh] lg:items-center lg:justify-end lg:pb-0">
-              <h2 className="judul-2 kabut kabut-kanan max-w-xl lg:w-[46%]">Tiga landasan menopang satu bangunan</h2>
-            </div>
-            {PILLARS.map((pillar) => (
-              <div key={pillar.id} className="relative flex min-h-svh items-end pb-[12svh] lg:items-center lg:justify-end lg:pb-0">
-                <CameraPoint id={pillar.id} />
-                <div className="kabut kabut-kanan max-w-xl lg:w-[46%]">
-                  <h3 className="judul-2">{pillar.title}</h3>
-                  <p className="mt-5 max-w-md text-lg sm:text-xl">{pillar.text}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+        <section aria-label="Makna dan landasan">
+          <Chapters chapters={CHAPTERS} />
         </section>
 
         <section id="sintaks" aria-label="Enam fase pembelajaran">
-          <div className={`${WIDE} relative z-20 flex min-h-[70svh] items-end pb-[10svh]`}>
-            <h2 className="judul-2 kabut max-w-2xl">Enam fase, sebelum sampai sesudah kelas</h2>
-          </div>
           <Phases phases={phases} />
         </section>
 
-        <section id="contoh" className="pt-[60svh]">
-          <CameraPoint id="lembar" top="40svh" />
+        <section id="contoh">
+          <CameraPoint id="lembar" />
           <ExampleSheet phases={phases} />
           <CameraPoint id="lembar-akhir" top="calc(100% - 100svh)" />
         </section>
 
         <section id="perangkat" className="malam">
           <CameraPoint id="perangkat" />
-          <div className={`${WIDE} relative z-20 pt-[52svh] pb-24 lg:pt-32`}>
+          <div className={`${WIDE} relative z-20 pt-[18svh] pb-14 lg:pt-28`}>
             <div className="kabut max-w-2xl lg:max-w-[28rem] xl:max-w-[42rem]">
-              <h2 className="judul-2">Perangkat untuk kelas Anda</h2>
+              <h2 className="judul-2 singkap">
+                <Words>Perangkat untuk kelas Anda</Words>
+              </h2>
               <p className="redup mt-5 max-w-lg text-lg">
                 Semua berkas dapat disunting dan masih berupa draf. Sesuaikan isinya dengan mata kuliah Anda sebelum dipakai.
               </p>
@@ -198,10 +189,12 @@ export default async function Home() {
               </ul>
             </div>
           </div>
-          <div className={`${WIDE} relative z-20 flex min-h-[120svh] items-center pt-[46svh] pb-16 lg:justify-end lg:pt-16`}>
+          <div className={`${WIDE} relative z-20 flex min-h-svh items-center pt-[14svh] pb-10 lg:justify-end lg:pt-24`}>
             <CameraPoint id="kesiapan" />
             <div className="kabut kabut-kanan max-w-xl lg:w-[46%]">
-              <h3 className="judul-2">Apakah kelas Anda siap?</h3>
+              <h3 className="judul-2 singkap">
+                <Words>Apakah kelas Anda siap?</Words>
+              </h3>
               <p className="redup mt-4 mb-7 text-lg">Centang yang sudah tersedia. Lampu perpustakaan ikut menyala lebih terang.</p>
               <ReadinessChecklist />
             </div>
@@ -210,9 +203,11 @@ export default async function Home() {
 
         <section id="cerita" className="malam">
           <CameraPoint id="cerita" />
-          <div className={`${WIDE} relative z-20 min-h-[150svh] pt-28 pb-[70svh] lg:pt-32`}>
+          <div className={`${WIDE} relative z-20 flex flex-col justify-start pt-20 pb-[32svh] lg:min-h-svh lg:justify-center lg:py-28`}>
             <div className="kabut max-w-2xl">
-              <h2 className="judul-2">Cerita dari kelas yang menerapkannya</h2>
+              <h2 className="judul-2 singkap">
+                <Words>Cerita dari kelas yang menerapkannya</Words>
+              </h2>
               {stories.length === 0 && (
                 <p className="redup mt-5 max-w-lg text-lg">
                   Belum ada cerita yang disetujui untuk ditampilkan. Bila Anda sudah mencoba model ini, cerita Anda dapat menjadi yang pertama.
@@ -224,20 +219,23 @@ export default async function Home() {
             </div>
             {stories.length > 0 && <Stories stories={stories} />}
           </div>
-          <CameraPoint id="cerita-akhir" top="calc(100% - 100svh)" />
+          <CameraPoint id="cerita-akhir" top="100%" />
         </section>
 
-        <section id="kutip" className="lg:scroll-mt-[-32svh]">
-          <CameraPoint id="kutip" top="32svh" />
-          <div className={`${WIDE} relative z-20 min-h-[130svh] pt-[56svh] pb-[20svh] lg:pt-[46svh]`}>
-            <div className="kabut max-w-2xl lg:max-w-[28rem] xl:max-w-[42rem]">
-              <h2 className="judul-2">Mengutip dan memakai Permata</h2>
-              {CITATION_INCOMPLETE && (
-                <p className="mt-5 max-w-xl font-medium text-[#8f4306]">
-                  Bagian dalam kurung siku menunggu data resmi penulis. Lengkapi sebelum memakainya dalam karya ilmiah.
-                </p>
-              )}
-              <dl className="mt-7 space-y-6">
+        <section id="kutip">
+          <Sheet className="min-h-[108svh]">
+            <div className={`${WIDE} grid gap-x-20 gap-y-8 pt-24 pb-16 lg:min-h-[108svh] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:content-center`}>
+              <div>
+                <h2 className="judul-2 singkap">
+                  <Words>Mengutip dan memakai Permata</Words>
+                </h2>
+                {CITATION_INCOMPLETE && (
+                  <p className="mt-5 max-w-md font-medium text-[#8f4306]">
+                    Bagian dalam kurung siku menunggu data resmi penulis. Lengkapi sebelum memakainya dalam karya ilmiah.
+                  </p>
+                )}
+              </div>
+              <dl className="space-y-8 text-lg">
                 <div>
                   <dt className="text-lg font-bold">APA</dt>
                   <dd className="mt-1 break-words">
@@ -267,13 +265,16 @@ export default async function Home() {
                 </div>
               </dl>
             </div>
-          </div>
+          </Sheet>
+          <CameraPoint id="kutip" top="calc(100% - 200svh)" />
           <div className="relative min-h-svh">
             <CameraPoint id="pintu" />
             <div className={`${WIDE} relative z-20 min-h-svh pt-28 pb-8 sm:pt-32`}>
               <div className="kabut kabut-pendek">
-              <h2 className="judul-1 max-w-[9em]">Pintunya sudah terbuka</h2>
-              <p className="mt-6 max-w-md text-lg sm:text-xl">
+              <h2 className="judul-1 singkap max-w-[9em]">
+                <Words>Pintunya sudah terbuka</Words>
+              </h2>
+              <p className="isi-besar mt-6 max-w-md">
                 {isDemoEnabled()
                   ? "Masuk dengan akun Anda, atau lihat ruang belajar lewat data simulasi tanpa membuat akun."
                   : "Masuk dengan akun Anda untuk membuka ruang belajar."}

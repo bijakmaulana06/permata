@@ -2,12 +2,17 @@
 
 import { Environment, Lightformer } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import * as THREE from "three";
 import { EXPLODE_OFFSET, PermataModel, preloadPermata } from "@/components/permata/permata-model";
 import { sweepAt } from "@/components/permata/facet-motion";
+import { TRIPLANAR } from "@/components/permata/triplanar";
 import { subscribe, world } from "./dunia";
+import { Bloom } from "./bloom";
 import { Fireflies, FrameLight, LightSpill, Works } from "./efek";
+import { Crystals } from "./kristal";
+import { SkyDome } from "./kubah-langit";
+import { bakeSurfaces, type Surfaces } from "./tekstur";
 import { PHASE_FACETS, type Shot } from "./kamera";
 import { skyAt } from "./langit";
 import { createBlade, createRandom, createStone, createTerrain, heightAt, placeGrass, placeStones, type Placement } from "./medan";
@@ -26,18 +31,40 @@ const uniforms = {
 
 /**
  * Kabut dihitung setelah tone mapping, dalam sRGB, sehingga warnanya persis sama
- * dengan langit CSS di belakang kanvas. Lahan juga mendapat lapisan mineral tipis.
+ * dengan langit CSS di belakang kanvas. Relief pasir dan batu berasal dari tekstur prosedural.
  */
-function landscapeMaterial(kind: "ground" | "stone" | "grass"): THREE.MeshStandardMaterial {
+function landscapeMaterial(kind: "ground" | "stone" | "grass", surface?: THREE.Texture): THREE.MeshStandardMaterial {
   const material = new THREE.MeshStandardMaterial({
-    color: kind === "ground" ? "#cdccc6" : "#ffffff",
+    color: kind === "ground" ? "#d6cbb6" : "#ffffff",
     roughness: 1,
     flatShading: kind === "stone",
     side: kind === "grass" ? THREE.DoubleSide : THREE.FrontSide,
-    envMapIntensity: 0.4,
+    envMapIntensity: 0.45,
   });
+  const surfaceColor = {
+    ground: `
+        float near = 1.0 - smoothstep(5.0, 20.0, distance(vLand, cameraPosition));
+        vec4 fine = texture2D(uSurface, vLand.xz * 0.46);
+        vec4 broad = texture2D(uSurface, vLand.zx * 0.093 + 0.37);
+        landBump = vec3(fine.r - 0.5, 0.0, fine.g - 0.5) * near * 1.5 + vec3(broad.g - 0.5, 0.0, broad.r - 0.5) * 1.3;
+        landRough = mix(0.92, fine.a, near);
+        float band = vLand.y * 9.0 + broad.b * 1.6 + sin(vLand.x * 0.9) * 0.4;
+        float strata = smoothstep(0.4, 0.5, abs(fract(band) - 0.5));
+        diffuseColor.rgb *= 0.8 + 0.34 * mix(broad.b, fine.b, 0.55 * near) - strata * 0.07;
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.82, 0.9, 0.78), smoothstep(0.46, 0.66, broad.b) * 0.7);
+        diffuseColor.rgb *= 1.0 - 0.45 * (1.0 - smoothstep(0.55, 1.6, length(vLand.xz)));`,
+    stone: `
+        vec3 face = normalize(cross(dFdx(vLand), dFdy(vLand)));
+        vec4 rock = triplanar(uSurface, vLand * 1.15, face, landBump);
+        landBump *= 1.9;
+        landRough = rock.a;
+        diffuseColor.rgb *= 0.62 + 0.6 * rock.b;
+        // Pasir tertinggal di bidang yang menghadap ke atas.
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.67, 0.59, 0.46), smoothstep(0.72, 0.98, abs(face.y)) * smoothstep(0.62, 0.36, rock.b) * 0.75);`,
+    grass: "diffuseColor.rgb *= mix(0.5, 1.18, vTip);",
+  }[kind];
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, uniforms);
+    Object.assign(shader.uniforms, uniforms, surface && { uSurface: { value: surface } });
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vLand;\nvarying float vTip;\nuniform float uTime;")
       .replace(
@@ -60,27 +87,22 @@ function landscapeMaterial(kind: "ground" | "stone" | "grass"): THREE.MeshStanda
         gl_Position = projectionMatrix * mvPosition;`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vLand;\nvarying float vTip;\nuniform vec3 uHaze;")
       .replace(
-        "#include <color_fragment>",
-        `#include <color_fragment>
-        ${
-          kind === "ground"
-            ? `float band = vLand.y * 9.0 + sin(vLand.x * 0.9) * 0.5 + sin(vLand.z * 0.7 + vLand.x * 0.4) * 0.5;
-        float strata = smoothstep(0.42, 0.5, abs(fract(band) - 0.5));
-        float grain = fract(sin(dot(floor(vLand.xz * 90.0), vec2(12.9898, 78.233))) * 43758.5453);
-        diffuseColor.rgb *= 1.0 - strata * 0.055 - grain * 0.045;
-        diffuseColor.rgb *= 1.0 - 0.42 * (1.0 - smoothstep(0.55, 1.5, length(vLand.xz)));
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.86, 0.9, 0.84), smoothstep(-0.2, 0.9, sin(vLand.x * 0.55 + 2.0) * sin(vLand.z * 0.48)) * 0.6);`
-            : ""
-        }
-        ${kind === "grass" ? "diffuseColor.rgb *= mix(0.62, 1.12, vTip);" : ""}`,
+        "#include <common>",
+        `#include <common>
+        varying vec3 vLand;
+        varying float vTip;
+        uniform vec3 uHaze;
+        ${surface ? `uniform sampler2D uSurface;\n${TRIPLANAR}` : ""}`,
       )
+      .replace("#include <color_fragment>", `#include <color_fragment>\nvec3 landBump = vec3(0.0);\nfloat landRough = 1.0;\n${surfaceColor}`)
+      .replace("#include <roughnessmap_fragment>", "float roughnessFactor = roughness * landRough;")
+      .replace("#include <normal_fragment_maps>", "normal = normalize(normal + mat3(viewMatrix) * landBump);")
       .replace(
         "#include <dithering_fragment>",
         `#include <dithering_fragment>
         float hazeDistance = distance(vLand, cameraPosition);
-        gl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, smoothstep(8.0, 40.0, hazeDistance) * 0.94);`,
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, smoothstep(9.0, 42.0, hazeDistance) * 0.94);`,
       );
   };
   material.customProgramCacheKey = () => `lanskap-${kind}`;
@@ -112,23 +134,23 @@ function Instances({ geometry, material, placements, palette, shadows }: {
   return <instancedMesh ref={ref} args={[geometry, material, placements.length]} castShadow={shadows} receiveShadow />;
 }
 
-const STONE_COLORS = ["#cfc8ba", "#e7e1d6", "#bfc4c4"];
-const GRASS_COLORS = ["#a9a878", "#cdbf8c", "#8f9f7c"];
+const STONE_COLORS = ["#c9bfae", "#e6ddcd", "#aeb6b6"];
+const GRASS_COLORS = ["#8f9558", "#c9b06c", "#6f8a5c"];
 
-function Landscape({ quality }: { quality: Quality }) {
+function Landscape({ quality, surfaces }: { quality: Quality; surfaces: Surfaces }) {
   const high = quality === "high";
   const parts = useMemo(
     () => ({
       terrain: createTerrain(high ? 110 : 70, high ? 176 : 112),
-      ground: landscapeMaterial("ground"),
-      stone: landscapeMaterial("stone"),
+      ground: landscapeMaterial("ground", surfaces.sand),
+      stone: landscapeMaterial("stone", surfaces.rock),
       grass: landscapeMaterial("grass"),
       stones: [1, 2, 3].map(createStone),
       blade: createBlade(),
       placements: [11, 12, 13].map((seed) => placeStones(high ? 26 : 14, seed)),
-      blades: placeGrass(high ? 9000 : 3000, 5),
+      blades: placeGrass(high ? 7000 : 2600, 5),
     }),
-    [high],
+    [high, surfaces],
   );
   useEffect(
     () => () => {
@@ -246,13 +268,14 @@ const SKY_DUSK = new THREE.Color("#7d9cc2");
 const GROUND_DAY = new THREE.Color("#e9e2d6");
 const GROUND_DUSK = new THREE.Color("#2b3340");
 
-function Rig({ shotRef, reduced, onReady }: { shotRef: React.RefObject<Shot>; reduced: boolean; onReady: () => void }) {
+function Rig({ shotRef, high, reduced, onReady }: { shotRef: React.RefObject<Shot>; high: boolean; reduced: boolean; onReady: () => void }) {
   const invalidate = useThree((state) => state.invalidate);
   const pointer = useRef({ x: 0, y: 0 });
   const sun = useRef<THREE.DirectionalLight>(null);
   const sky = useRef<THREE.HemisphereLight>(null);
   const lamp = useRef<THREE.PointLight>(null);
   const frames = useRef(0);
+  const wasMoving = useRef(false);
 
   useEffect(() => {
     world.redraw = () => invalidate();
@@ -309,6 +332,11 @@ function Rig({ shotRef, reduced, onReady }: { shotRef: React.RefObject<Shot>; re
     lamp.current!.intensity = 1.6 + shot.light * 4 + late * 0.8 + night * (5 + world.readiness * 7);
     scene.environmentIntensity = THREE.MathUtils.lerp(0.5, 0.08, night);
 
+    // Matahari tidak bergerak, jadi bayangan cukup digambar ulang selama bangunan atau karya bergerak.
+    const isMoving = shot.scatter > 0.001 || shot.rise > 0.001 || (shot.explode > 0.001 && shot.explode < 0.999);
+    sun.current!.shadow.autoUpdate = isMoving || wasMoving.current || frames.current < 60;
+    wasMoving.current = isMoving;
+
     frames.current += 1;
     if (frames.current === 3) onReady();
     else if (frames.current < 3) invalidate();
@@ -321,7 +349,7 @@ function Rig({ shotRef, reduced, onReady }: { shotRef: React.RefObject<Shot>; re
         ref={sun}
         position={[-6, 3.4, 3.2]}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={high ? [2048, 2048] : [1024, 1024]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.03}
         shadow-camera-left={-5}
@@ -339,7 +367,7 @@ function Rig({ shotRef, reduced, onReady }: { shotRef: React.RefObject<Shot>; re
 const SWEEP_EVERY = 9;
 const SWEEP_SPEED = 8;
 
-function Building({ quality, shot, reduced }: { quality: Quality; shot: React.RefObject<Shot>; reduced: boolean }) {
+function Building({ quality, surfaces, shot, reduced }: { quality: Quality; surfaces: Surfaces; shot: React.RefObject<Shot>; reduced: boolean }) {
   const explode = useRef(0);
   const scatter = useRef(0);
   const boost = useRef(new Float32Array(16));
@@ -370,10 +398,77 @@ function Building({ quality, shot, reduced }: { quality: Quality; shot: React.Re
   }, []);
   return (
     <group ref={lift}>
-      <PermataModel quality={quality} explode={explode} scatter={scatter} boost={boost} highlighted={PHASE_FACETS[phase]} />
+      <PermataModel quality={quality} surfaces={surfaces} explode={explode} scatter={scatter} boost={boost} highlighted={PHASE_FACETS[phase]} />
     </group>
   );
 }
+
+/** Menyusun semua shader di latar belakang sebelum gambar pertama, termasuk efek yang baru tampil nanti. */
+function Warmup({ onWarm }: { onWarm: () => void }) {
+  const get = useThree((state) => state.get);
+  useEffect(() => {
+    let isGone = false;
+    const { gl, scene, camera } = get();
+    void gl.compileAsync(scene, camera).then(() => !isGone && onWarm());
+    return () => {
+      isGone = true;
+    };
+  }, [get, onWarm]);
+  return null;
+}
+
+/** Semua yang memakai tekstur prosedural. Teksturnya digambar satu kali untuk satu adegan. */
+function Scenery({ quality, shot, reduced, onWarm }: { quality: Quality; shot: React.RefObject<Shot>; reduced: boolean; onWarm: () => void }) {
+  const gl = useThree((state) => state.gl);
+  const [surfaces, setSurfaces] = useState<Surfaces | null>(null);
+  useEffect(() => {
+    let isGone = false;
+    let made: Surfaces | undefined;
+    void bakeSurfaces(gl, quality === "high" ? 1024 : 512).then((result) => {
+      made = result;
+      if (isGone) result.dispose();
+      else setSurfaces(result);
+    });
+    return () => {
+      isGone = true;
+      made?.dispose();
+    };
+  }, [gl, quality]);
+  if (!surfaces) return null;
+  return (
+    <>
+      <SkyDome shot={shot} time={uniforms.uTime} cloud={surfaces.cloud} />
+      <Landscape quality={quality} surfaces={surfaces} />
+      <Crystals shot={shot} surface={surfaces.rock} quality={quality} />
+      <Building quality={quality} surfaces={surfaces} shot={shot} reduced={reduced} />
+      <Warmup onWarm={onWarm} />
+    </>
+  );
+}
+
+/** Melapor bila dua jendela 1,5 detik berturut-turut berjalan di bawah 40 gambar per detik. */
+function SpeedWatch({ onSlow }: { onSlow: () => void }) {
+  const state = useRef({ start: 0, frames: 0, slow: 0 });
+  useFrame(() => {
+    const now = performance.now();
+    const own = state.current;
+    if (own.start === 0) own.start = now;
+    else own.frames += 1;
+    const passed = now - own.start;
+    if (passed < 1500) return;
+    own.slow = (own.frames * 1000) / passed < 40 ? own.slow + 1 : 0;
+    own.start = now;
+    own.frames = 0;
+    if (own.slow < 2) return;
+    own.slow = 0;
+    onSlow();
+  });
+  return null;
+}
+
+/** Ponsel dan laptop sederhana tidak memakai bloom sejak awal. Safari tidak memberi tahu besar memorinya. */
+const canBloom = () =>
+  navigator.hardwareConcurrency > 4 && ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) > 4;
 
 export default function World3D({ reduced, narrow, active, onReady, onLost }: {
   reduced: boolean;
@@ -385,13 +480,27 @@ export default function World3D({ reduced, narrow, active, onReady, onLost }: {
   const quality: Quality = narrow ? "low" : "high";
   const shot = useRef<Shot>({ ...world.shot });
   const time = uniforms.uTime;
+  // Selama lembar menutup layar adegan berhenti. Saat terbuka lagi, kamera langsung di tempatnya.
+  useLayoutEffect(() => {
+    if (active) Object.assign(shot.current, world.shot);
+  }, [active]);
   const high = quality === "high";
+  // Perangkat yang tersendat memakai resolusi lebih rendah, dan tetap di sana agar gambarnya tidak berubah-ubah.
+  const [sharpness, setSharpness] = useState(1.5);
+  const [hasBloom, setBloom] = useState(canBloom);
+  const [isWarm, setWarm] = useState(false);
+  // Bloom dilepas lebih dulu, baru ketajaman yang turun.
+  const decline = () => {
+    if (hasBloom) setBloom(false);
+    else setSharpness((value) => (value > 1.25 ? 1.2 : value > 1 ? 1 : 0.8));
+  };
+  const warm = useCallback(() => setWarm(true), []);
   return (
     <Canvas
       aria-hidden
-      dpr={[1, 1.5]}
+      dpr={sharpness < 1 ? sharpness : [1, sharpness]}
       shadows="percentage"
-      frameloop={!active ? "never" : reduced ? "demand" : "always"}
+      frameloop={!active || !isWarm ? "never" : reduced ? "demand" : "always"}
       camera={{ fov: FOV, near: 0.1, far: 90 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance", toneMapping: THREE.NeutralToneMapping }}
       onCreated={({ gl }) => {
@@ -399,21 +508,24 @@ export default function World3D({ reduced, narrow, active, onReady, onLost }: {
       }}
       style={{ pointerEvents: "none" }}
     >
-      <Rig shotRef={shot} reduced={reduced} onReady={onReady} />
+      {active && isWarm && !reduced && (
+        <SpeedWatch onSlow={decline} />
+      )}
+      <Rig shotRef={shot} high={high} reduced={reduced} onReady={onReady} />
       <Environment resolution={128} frames={1}>
         <color attach="background" args={["#c9d4da"]} />
         <Lightformer form="rect" intensity={2.2} color="#ffffff" position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[9, 9, 1]} />
         <Lightformer form="rect" intensity={1.8} color="#fff1dc" position={[-6, 2, 3]} rotation-y={Math.PI / 2} scale={[7, 4, 1]} />
         <Lightformer form="rect" intensity={0.8} color="#b9cfdf" position={[6, 1, -3]} rotation-y={-Math.PI / 2} scale={[7, 3, 1]} />
       </Environment>
-      <Landscape quality={quality} />
+      <Scenery quality={quality} shot={shot} reduced={reduced} onWarm={warm} />
       <SteppingStones />
       <Papers count={quality === "high" ? 26 : 12} />
-      <Building quality={quality} shot={shot} reduced={reduced} />
       <LightSpill shot={shot} time={time} />
       <FrameLight shot={shot} time={time} />
       <Works shot={shot} time={time} count={high ? 34 : 16} />
       <Fireflies shot={shot} time={time} count={high ? 90 : 36} />
+      {hasBloom && <Bloom shot={shot} />}
     </Canvas>
   );
 }

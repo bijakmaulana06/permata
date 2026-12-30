@@ -49,17 +49,17 @@ const PHASE_AZIMUTH = [22.5, 67.5, 112.5, 180, 247.5, 315];
 
 const INPUT: readonly KeyframeInput[] = [
   { id: "pembuka", az: -22.5, el: 2, dist: 5.3, look: 0.1, x: 0.46, y: -0.2, explode: 0, dusk: 0, left: 0, right: 0, narrow: { x: 0.12, y: -0.42 } },
-  { id: "coba", az: -4, el: 9, dist: 8.5, look: 0.1, x: 0.62, y: 0.57, explode: 0, dusk: 0.06, left: 0.75, right: 0, narrow: { x: 0.45, y: 0.66, dist: 17 } },
+  { id: "coba", az: -4, el: 9, dist: 8.5, look: 0.1, x: 0.62, y: 0.57, explode: 0, dusk: 0.06, left: 0.66, right: 0, narrow: { x: 0.45, y: 0.66, dist: 17 } },
   // Makna: bangunan berputar satu kali penuh sambil bagian-bagiannya dijelaskan.
-  { id: "makna", az: 40, el: 10, dist: 6.6, look: 0.05, x: 0.42, y: -0.04, scatter: 1, explode: 0, dusk: 0.08, left: 0.8, right: 0, narrow: { x: 0, y: 0.42 } },
-  { id: "makna-1", az: 112, el: 12, dist: 5, look: 0, x: 0.44, y: -0.02, explode: 0, dusk: 0.12, left: 0.8, right: 0, narrow: { x: 0, y: 0.42 } },
-  { id: "makna-2", az: 192, el: 13, dist: 5.2, look: -0.15, x: 0.44, y: -0.02, light: 1, explode: 0, dusk: 0.5, left: 0.8, right: 0, narrow: { x: 0, y: 0.42 } },
-  { id: "makna-3", az: 262, el: 7, dist: 4.6, look: 0, x: 0.44, y: -0.02, bond: 1, light: 0.15, explode: 0, dusk: 0.42, left: 0.8, right: 0, narrow: { x: 0, y: 0.42 } },
-  { id: "makna-4", az: 326, el: 4, dist: 7, look: 0.75, x: 0.42, y: -0.02, rise: 1, explode: 0, dusk: 0.2, left: 0.8, right: 0, narrow: { x: 0, y: 0.42 } },
-  { id: "landasan", az: 374, el: 12, dist: 5.4, look: 0, x: -0.48, y: -0.06, explode: 0, dusk: 0.12, left: 0, right: 0.75, narrow: { x: 0, y: 0.4 } },
-  { id: "landasan-1", az: 380, el: 10, dist: 5.8, look: 1.45, x: -0.46, y: 0, explode: 1, dusk: 0.15, left: 0, right: 0.75, narrow: { x: 0, y: 0.4 } },
-  { id: "landasan-2", az: 394, el: 8, dist: 5.8, look: 0.62, x: -0.46, y: 0, explode: 1, dusk: 0.18, left: 0, right: 0.75, narrow: { x: 0, y: 0.4 } },
-  { id: "landasan-3", az: 408, el: 14, dist: 5.8, look: -0.2, x: -0.46, y: 0, explode: 1, dusk: 0.22, left: 0, right: 0.75, narrow: { x: 0, y: 0.4 } },
+  { id: "makna", az: 40, el: 10, dist: 6.6, look: 0.05, x: 0.42, y: -0.04, scatter: 1, explode: 0, dusk: 0.08, left: 0.74, right: 0, narrow: { x: 0, y: 0.42 } },
+  { id: "makna-1", az: 112, el: 12, dist: 5, look: 0, x: 0.44, y: -0.02, explode: 0, dusk: 0.12, left: 0.74, right: 0, narrow: { x: 0, y: 0.42 } },
+  { id: "makna-2", az: 192, el: 13, dist: 5.2, look: -0.15, x: 0.44, y: -0.02, light: 1, explode: 0, dusk: 0.5, left: 0.74, right: 0, narrow: { x: 0, y: 0.42 } },
+  { id: "makna-3", az: 262, el: 7, dist: 4.6, look: 0, x: 0.44, y: -0.02, bond: 1, light: 0.15, explode: 0, dusk: 0.42, left: 0.74, right: 0, narrow: { x: 0, y: 0.42 } },
+  { id: "makna-4", az: 326, el: 4, dist: 7, look: 0.75, x: 0.42, y: -0.02, rise: 1, explode: 0, dusk: 0.2, left: 0.74, right: 0, narrow: { x: 0, y: 0.42 } },
+  { id: "landasan", az: 374, el: 12, dist: 5.4, look: 0, x: -0.48, y: -0.06, explode: 0, dusk: 0.12, left: 0, right: 0.72, narrow: { x: 0, y: 0.4 } },
+  { id: "landasan-1", az: 380, el: 10, dist: 5.8, look: 1.45, x: -0.46, y: 0, explode: 1, dusk: 0.15, left: 0, right: 0.72, narrow: { x: 0, y: 0.4 } },
+  { id: "landasan-2", az: 394, el: 8, dist: 5.8, look: 0.62, x: -0.46, y: 0, explode: 1, dusk: 0.18, left: 0, right: 0.72, narrow: { x: 0, y: 0.4 } },
+  { id: "landasan-3", az: 408, el: 14, dist: 5.8, look: -0.2, x: -0.46, y: 0, explode: 1, dusk: 0.22, left: 0, right: 0.72, narrow: { x: 0, y: 0.4 } },
   ...PHASE_AZIMUTH.map(
     (az, i): KeyframeInput => ({
       id: `fase-${i + 1}`,
@@ -71,19 +71,19 @@ const INPUT: readonly KeyframeInput[] = [
       y: 0.02,
       explode: 0,
       dusk: 0.24 + i * 0.04,
-      left: 0.8,
+      left: 0.74,
       right: 0,
       narrow: { x: 0, y: 0.46 },
     }),
   ),
-  { id: "lembar", az: 708, el: 14, dist: 5.4, look: 0, x: 1.5, y: 0.1, explode: 0, dusk: 0.5, left: 0.4, right: 0, narrow: { x: 1.6, y: 0.3 } },
+  { id: "lembar", az: 708, el: 14, dist: 5.4, look: 0, x: 0.44, y: 0.1, explode: 0, dusk: 0.5, left: 0.5, right: 0, narrow: { x: 0, y: 0.46 } },
   { id: "lembar-akhir", az: 732, el: 6, dist: 5.8, look: 0, x: 0.7, y: -0.1, explode: 0, dusk: 1, left: 0.4, right: 0, narrow: { x: 0.2, y: 0.5 } },
   { id: "perangkat", az: 746, el: 5, dist: 5, look: 0.02, x: 0.54, y: -0.06, explode: 0, dusk: 1, left: 0.5, right: 0, narrow: { x: 0, y: 0.62 } },
   { id: "kesiapan", az: 774, el: 7, dist: 3.9, look: -0.05, x: -0.5, y: -0.04, explode: 0, dusk: 1, left: 0, right: 0.62, narrow: { x: 0, y: 0.62 } },
   { id: "cerita", az: 806, el: 13, dist: 8.5, look: 0, x: 0.5, y: -0.36, explode: 0, dusk: 1, left: 0.4, right: 0, narrow: { x: 0.1, y: -0.5 } },
   { id: "cerita-akhir", az: 816, el: 13, dist: 8.5, look: 0, x: 0.5, y: -0.36, explode: 0, dusk: 1, left: 0.4, right: 0, narrow: { x: 0.1, y: -0.5 } },
-  { id: "kutip", az: 844, el: 10, dist: 7, look: 0, x: 0.5, y: -0.2, explode: 0, dusk: 0, left: 0.8, right: 0, narrow: { x: 0, y: 0.62 } },
-  { id: "pintu", az: 877.5, el: 2.5, dist: 4.4, look: 0.12, x: 0.42, y: -0.1, explode: 0, dusk: 0, left: 0, right: 0, narrow: { x: 0, y: -0.42 } },
+  { id: "kutip", az: 844, el: 10, dist: 7, look: 0, x: 0.5, y: -0.2, explode: 0, dusk: 0, left: 0, right: 0, narrow: { x: 0, y: -0.42 } },
+  { id: "pintu", az: 877.5, el: 2.5, dist: 4.7, look: 0.12, x: 0.48, y: -0.1, explode: 0, dusk: 0, left: 0, right: 0, narrow: { x: 0, y: -0.42 } },
 ];
 export const KEYFRAMES: readonly Keyframe[] = INPUT.map((key) => ({ ...REST, ...key }));
 

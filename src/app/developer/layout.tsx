@@ -10,12 +10,13 @@ export const metadata: Metadata = {
 };
 
 const SERVICES = { href: "/developer", label: "Pengaturan layanan", exact: true };
+const STAFF = { href: "/developer/akun", label: "Akun dosen" };
 const DATABASE = { href: "/developer/database", label: "Database" };
 
 export default async function DeveloperLayout({ children }: { children: ReactNode }) {
   const user = await requireDeveloperPage();
   return (
-    <LmsShell home="/developer" nav={getPlatform() ? [SERVICES, DATABASE] : [SERVICES]} userName={user.name ?? user.email}>
+    <LmsShell home="/developer" nav={getPlatform() ? [SERVICES, STAFF, DATABASE] : [SERVICES, STAFF]} userName={user.name ?? user.email}>
       {children}
     </LmsShell>
   );

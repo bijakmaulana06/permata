@@ -2,13 +2,17 @@ import { KEYFRAMES, type Shot } from "./kamera";
 
 /**
  * Keadaan bersama antara halaman (DOM) dan adegan 3D. Nilai yang berubah tiap
- * frame dibaca langsung; `phase` dan `covered` memicu render lewat `subscribe`.
+ * frame dibaca langsung; `phase`, `point`, dan `covered` memicu render lewat `subscribe`.
  */
 export const world = {
   shot: KEYFRAMES[0] as Shot,
   /** Fase sintaks yang sedang tampil, atau 0 di luar bagian sintaks. */
   phase: 0,
-  /** Lembar contoh menutup layar, sehingga adegan tidak perlu digambar. */
+  /** Titik kamera terdekat dari posisi gulir, dan urutannya. */
+  point: KEYFRAMES[0].id,
+  pointIndex: 0,
+  indexOf: (id: string) => KEYFRAMES.findIndex((key) => key.id === id),
+  /** Lembar putih menutup layar, sehingga adegan tidak perlu digambar. */
   covered: false,
   /** Judul pembuka atau penutup sedang tampil di belakang kanvas. */
   titleBehind: true,
@@ -29,7 +33,7 @@ export function subscribe(listener: () => void) {
   return () => void listeners.delete(listener);
 }
 
-export function setWorld(change: Partial<Pick<typeof world, "phase" | "covered">>) {
+export function setWorld(change: Partial<Pick<typeof world, "phase" | "covered" | "point" | "pointIndex">>) {
   if (Object.entries(change).every(([key, value]) => world[key as "phase"] === value)) return;
   Object.assign(world, change);
   listeners.forEach((listener) => listener());

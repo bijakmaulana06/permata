@@ -14,7 +14,7 @@
 }
 .publik-langit {
   z-index: -20;
-  background: linear-gradient(180deg, #cfdfe8 0%, #eaf0f0 42%, #faf8f5 78%);
+  background: linear-gradient(180deg, #9cc3da 0%, #eaf0f0 42%, #faf8f5 78%);
 }
 .publik-kanvas {
   z-index: 10;
@@ -46,16 +46,104 @@
   position: relative;
 }
 .publik :is(.judul-1, .judul-2) {
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1.02;
+  font-family: var(--font-judul, var(--font-jakarta)), serif;
+  font-weight: 400;
+  letter-spacing: -0.028em;
+  line-height: 0.99;
   text-wrap: balance;
 }
 .judul-1 {
-  font-size: clamp(2.65rem, 6.7vw, 7rem);
+  font-size: clamp(3.1rem, 7.9vw, 8.5rem);
 }
 .judul-2 {
-  font-size: clamp(2.1rem, 4.7vw, 4.75rem);
+  font-size: clamp(2.45rem, 5.3vw, 5.5rem);
+}
+.huruf-judul {
+  font-family: var(--font-judul, var(--font-jakarta)), serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.isi-besar {
+  font-size: clamp(1.125rem, 0.95rem + 0.6vw, 1.45rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* Judul muncul kata demi kata dari balik garisnya. Tanpa skrip, semuanya langsung terlihat. */
+.kata {
+  display: inline-block;
+  overflow: clip;
+  /* Ruang untuk ekor huruf, tanpa mengubah jarak baris. */
+  padding: 0.12em 0.06em 0.2em;
+  margin: -0.12em -0.06em -0.2em;
+}
+.kata > span {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .publik[data-siap] .singkap .kata > span,
+  .publik[data-siap] [data-aktif="false"] .kata > span {
+    translate: 0 118%;
+    rotate: 4deg;
+  }
+  .publik[data-siap] [data-lewat="true"] .kata > span {
+    translate: 0 -118%;
+    rotate: -3deg;
+  }
+  .publik[data-siap] .singkap[data-tampil] .kata > span,
+  .publik[data-siap] [data-aktif="true"] .kata > span {
+    translate: none;
+    rotate: none;
+    transition:
+      translate 760ms cubic-bezier(0.16, 1, 0.3, 1) calc(90ms + var(--i) * 45ms),
+      rotate 760ms cubic-bezier(0.16, 1, 0.3, 1) calc(90ms + var(--i) * 45ms);
+  }
+  .pembuka-judul .kata > span {
+    transform-origin: 0 100%;
+    animation: kata-naik 900ms cubic-bezier(0.16, 1, 0.3, 1) calc(80ms + var(--i) * 60ms) backwards;
+  }
+}
+@keyframes kata-naik {
+  from {
+    translate: 0 118%;
+    rotate: 5deg;
+  }
+}
+
+/* Babak dan fase: teks bertumpuk di panggung yang menempel. Hanya satu yang terlihat pada satu waktu. */
+.babak,
+.fase-isi {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+}
+.babak {
+  max-width: 36rem;
+}
+.babak[data-aktif="true"],
+.fase-isi[data-aktif="true"] {
+  visibility: visible;
+  opacity: 1;
+}
+@media (min-width: 1024px) {
+  .babak {
+    width: 42%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .babak[data-aktif="true"],
+  .fase-isi[data-aktif="true"] {
+    transition: opacity 200ms ease-out 60ms;
+  }
+  :is(.babak, .fase-isi)[data-aktif="true"] > :not(:first-child) {
+    animation: isi-naik 620ms cubic-bezier(0.16, 1, 0.3, 1) 160ms backwards;
+  }
+}
+@keyframes isi-naik {
+  from {
+    opacity: 0;
+    translate: 0 1.6rem;
+  }
 }
 .judul-3 {
   font-size: clamp(1.6rem, 2.7vw, 2.6rem);
@@ -206,22 +294,6 @@
   .judul-tegak {
     writing-mode: vertical-rl;
     rotate: 180deg;
-  }
-}
-
-/* Sintaks: enam fase bertumpuk di panggung yang menempel. */
-.fase-isi {
-  grid-area: 1 / 1;
-  visibility: hidden;
-}
-/* Fase baru langsung pekat; hanya posisinya yang bergerak, jadi tidak pernah ada dua fase setengah terlihat. */
-.fase-isi[data-aktif="true"] {
-  visibility: visible;
-  animation: fase-masuk 180ms ease-out;
-}
-@keyframes fase-masuk {
-  from {
-    translate: 0 0.6rem;
   }
 }
 

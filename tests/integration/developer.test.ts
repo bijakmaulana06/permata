@@ -5,10 +5,11 @@ import { listUsers, setUserRole } from "@/server/admin/users";
 import { getStaffClass } from "@/server/class-access";
 import { createDb, type Db } from "@/server/db";
 import { checkService } from "@/server/developer/checks";
+import { addStaff, listStaff, renewStaffPassword } from "@/server/developer/accounts";
 import { clearService, listChanges, listSettings, saveService } from "@/server/developer/services";
 import { createClass, listClasses } from "@/server/lecturer/classes";
 import { MailError } from "@/server/mail";
-import { hashPassword } from "@/server/password";
+import { hashPassword, verifyPassword } from "@/server/password";
 import { runReminders } from "@/server/reminder-runner";
 import { resetDemo } from "@/server/seed/demo";
 import { loadSettings } from "@/server/settings";
@@ -141,4 +142,38 @@ it("menunda pengingat saat kuota habis tanpa menggandakan notifikasi", async () 
   expect(await run(retryAt, async (mail) => void keys.push(mail.idempotencyKey))).toMatchObject({ sent: 1 });
   expect(keys).toEqual([`pengingat/${job.id}`]);
   expect(await db.notification.count({ where: { userId: student.id } })).toBe(1);
+});
+
+const lecturer = { name: "Dosen Baru", email: " Baru@Kampus.test ", role: "LECTURER" as const };
+
+it("membuat akun dosen dengan kata sandi sementara yang tidak tercatat di riwayat", async () => {
+  const { email, password } = await addStaff(db, developer, lecturer, PASSWORD);
+  expect(email).toBe("baru@kampus.test");
+  const saved = await db.user.findUniqueOrThrow({ where: { email } });
+  expect(saved.role).toBe("LECTURER");
+  expect(await verifyPassword(password!, saved.passwordHash)).toBe(true);
+  expect(JSON.stringify(await db.serviceSettingLog.findMany())).not.toContain(password);
+  expect((await listStaff(db, developer)).map((row) => row.email)).toContain(email);
+
+  const renewed = await renewStaffPassword(db, developer, saved.id, PASSWORD);
+  const after = await db.user.findUniqueOrThrow({ where: { email } });
+  expect(await verifyPassword(password!, after.passwordHash)).toBe(false);
+  expect(await verifyPassword(renewed.password!, after.passwordHash)).toBe(true);
+});
+
+it("menaikkan peran akun yang ada tanpa mengubah kata sandinya, dan tidak pernah menurunkan", async () => {
+  const student = await makeUser("Mahasiswa", "STUDENT");
+  const result = await addStaff(db, developer, { ...lecturer, email: student.email }, PASSWORD);
+  expect(result.password).toBeUndefined();
+  expect(await db.user.findUniqueOrThrow({ where: { id: student.id } })).toMatchObject({ role: "LECTURER", name: "Mahasiswa", passwordHash: hash });
+  await expect(addStaff(db, developer, { ...lecturer, email: coordinator.email }, PASSWORD)).rejects.toThrow("milik Dosen Koordinator");
+  await expect(addStaff(db, developer, { ...lecturer, email: developer.email }, PASSWORD)).rejects.toThrow("tidak dapat dipakai");
+});
+
+it("menolak peran lain, sandi salah, dan akun Developer sebagai sasaran", async () => {
+  await expect(addStaff(db, coordinator, lecturer, PASSWORD)).rejects.toBeInstanceOf(AccessError);
+  await expect(addStaff(db, developer, lecturer, "salah")).rejects.toThrow("tidak cocok");
+  await expect(addStaff(db, developer, { ...lecturer, role: "DEVELOPER" as never }, PASSWORD)).rejects.toThrow("Pilih peran");
+  await expect(renewStaffPassword(db, developer, developer.id, PASSWORD)).rejects.toThrow("tidak ditemukan");
+  expect(await db.user.count()).toBe(2);
 });

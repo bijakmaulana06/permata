@@ -12,9 +12,11 @@ import {
   type Group,
   type Mesh,
   type MeshStandardMaterial,
+  type Texture,
   type WebGLProgramParametersWithUniforms,
 } from "three";
 import { facetDrift, facetOutward, landingFlash } from "./facet-motion";
+import { TRIPLANAR } from "./triplanar";
 import { FACET_STYLE, type Facet, type FacetStatus } from "./types";
 import { useReducedMotion } from "./use-reduced-motion";
 
@@ -46,6 +48,8 @@ export interface PermataModelProps extends Omit<PropsOf<"group">, "ref"> {
   scatterReach?: number;
   /** Terang tambahan 0..1 untuk tiap sisi, urut pertemuan 1..16. Dibaca tiap frame, seperti `explode`. */
   boost?: RefObject<Float32Array>;
+  /** Tekstur permukaan (normal dan kekasaran) untuk adegan yang membuatnya. Kosong: permukaan polos. */
+  surfaces?: { slate: Texture; rock: Texture };
   /** "low" memakai material murah untuk ponsel. */
   quality?: "high" | "low";
 }
@@ -149,17 +153,53 @@ function warmFrame(shader: WebGLProgramParametersWithUniforms) {
     .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance *= vColor.rgb;");
 }
 
-function FrameMaterial() {
+type Compile = (shader: WebGLProgramParametersWithUniforms) => void;
+
+/**
+ * Menambah relief dan kekasaran dari tekstur, dibaca dari tiga arah dalam koordinat benda.
+ * `film` memberi kilau pelangi tipis, tanpa memakai material fisik yang mahal disusun.
+ */
+function surfaced(key: string, texture: Texture | undefined, scale: number, strength: number, before: Compile = () => {}, film = 0) {
+  if (!texture) return { onBeforeCompile: before };
+  const compile: Compile = (shader) => {
+    before(shader);
+    shader.uniforms.uSurface = { value: texture };
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vBody;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvBody = position;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", `#include <common>\nvarying vec3 vBody; uniform sampler2D uSurface; uniform mat3 normalMatrix;\n${TRIPLANAR}`)
+      .replace(
+        "#include <roughnessmap_fragment>",
+        `vec3 bodyBump;
+        vec4 body = triplanar(uSurface, vBody * ${scale.toFixed(2)}, normalize(cross(dFdx(vBody), dFdy(vBody))), bodyBump);
+        float roughnessFactor = clamp(roughness * (0.45 + body.a * 0.8), 0.04, 1.0);`,
+      )
+      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\nnormal = normalize(normal + normalMatrix * bodyBump * ${strength.toFixed(2)});`)
+      .replace(
+        "#include <opaque_fragment>",
+        film
+          ? `float facing = abs(dot(normal, normalize(vViewPosition)));
+        vec3 hue = 0.5 + 0.5 * cos(6.2832 * (facing * 1.7 + body.b * 0.3 + vec3(0.0, 0.33, 0.67)));
+        outgoingLight += hue * pow(1.0 - facing, 1.6) * ${film.toFixed(2)};
+        #include <opaque_fragment>`
+          : "#include <opaque_fragment>",
+      );
+  };
+  return { onBeforeCompile: compile, customProgramCacheKey: () => `permata-${key}` };
+}
+
+function FrameMaterial({ surface }: { surface?: Texture }) {
   return (
     <meshStandardMaterial
       color="#131417"
-      metalness={0.3}
-      roughness={0.45}
-      envMapIntensity={0.4}
+      metalness={surface ? 0.55 : 0.3}
+      roughness={surface ? 0.5 : 0.45}
+      envMapIntensity={surface ? 0.7 : 0.4}
       emissive="#c9874f"
       emissiveIntensity={0.07}
       vertexColors
-      onBeforeCompile={warmFrame}
+      {...surfaced("rangka", surface, 1.7, 0.7, warmFrame)}
     />
   );
 }
@@ -178,6 +218,7 @@ export function PermataModel({
   scatter,
   scatterReach = 0.62,
   boost,
+  surfaces,
   quality = "high",
   ...group
 }: PermataModelProps) {
@@ -337,7 +378,7 @@ export function PermataModel({
       envMapIntensity: roof ? 0.35 : 0.8,
       alphaMap: status ? (roof ? ramps.roof : ramps.bay) : ramps.natural,
       emissiveMap: ramps.rim,
-      onBeforeCompile: keepReflections,
+      ...surfaced(roof ? "atap" : "kaca", surfaces?.slate, roof ? 0.8 : 0.5, roof ? 0.45 : 0.08, keepReflections, roof ? 0.025 : 0.12),
     };
     return (
       <mesh
@@ -352,7 +393,7 @@ export function PermataModel({
         onPointerOver={interactive ? (event) => hover(event, n) : undefined}
         onPointerOut={interactive ? () => leave(n) : undefined}
       >
-        {quality === "high" ? (
+        {quality === "high" && !surfaces ? (
           <meshPhysicalMaterial {...props} clearcoat={roof ? 0.25 : 0.3} clearcoatRoughness={0.08} />
         ) : (
           <meshStandardMaterial {...props} />
@@ -384,7 +425,7 @@ export function PermataModel({
     <group {...group}>
       <group ref={roofLayer} name="layer_roof">
         <mesh name="frame_roof" geometry={geometryOf("frame_roof")}>
-          <FrameMaterial />
+          <FrameMaterial surface={surfaces?.slate} />
         </mesh>
         <mesh name="roof_light" geometry={geometryOf("roof_light")}>
           <meshBasicMaterial vertexColors toneMapped={false} />
@@ -406,13 +447,13 @@ export function PermataModel({
 
       <group ref={shellLayer} name="layer_shell">
         <mesh name="frame" geometry={geometryOf("frame")}>
-          <FrameMaterial />
+          <FrameMaterial surface={surfaces?.slate} />
         </mesh>
         <mesh name="strip_light" geometry={geometryOf("strip_light")}>
           <meshBasicMaterial color="#fff0dc" toneMapped={false} />
         </mesh>
         <mesh name="plinth" geometry={geometryOf("plinth")}>
-          <meshStandardMaterial color="#1f1916" metalness={0.2} roughness={0.6} />
+          <meshStandardMaterial color={surfaces ? "#3a312b" : "#1f1916"} metalness={surfaces ? 0 : 0.2} roughness={surfaces ? 0.85 : 0.6} {...surfaced("alas", surfaces?.rock, 1.3, 1.6)} />
         </mesh>
         {MEETINGS.slice(0, 8).map(facetMesh)}
       </group>

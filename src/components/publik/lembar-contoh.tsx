@@ -1,18 +1,18 @@
 "use client";
 
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Tabs } from "radix-ui";
-import { useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { SyntaxPhase } from "@/generated/prisma/client";
+import { Words } from "./kata";
+import { Sheet } from "./lembar";
 
 /** Contoh satu halaman bacaan kelas IV yang tumbuh dari fase 1 sampai 6. */
 const SHEETS: Record<number, { title: string; body: ReactNode }> = {
   1: {
     title: "Tiga hal yang dicatat dari video",
     body: (
-      <ol className="space-y-5 text-[clamp(1.5rem,3vw,2.75rem)] leading-tight font-semibold tracking-tight">
+      <ol className="space-y-5 huruf-judul text-[clamp(1.75rem,3.3vw,3.1rem)] leading-[1.12]">
         <li>Satu kalimat memuat satu gagasan.</li>
         <li>Istilah baru datang setelah pengalaman.</li>
         <li>Satu perintah untuk satu tindakan.</li>
@@ -23,7 +23,7 @@ const SHEETS: Record<number, { title: string; body: ReactNode }> = {
     title: "Satu pertanyaan sebelum kelas",
     body: (
       <>
-        <blockquote className="max-w-3xl text-[clamp(1.5rem,3vw,2.75rem)] leading-tight font-semibold tracking-tight text-balance">
+        <blockquote className="max-w-3xl huruf-judul text-[clamp(1.75rem,3.3vw,3.1rem)] leading-[1.12] text-balance">
           Siswa kami tinggal di daerah kering. Apakah contoh genangan air tetap dekat dengan mereka?
         </blockquote>
         <p className="mt-6 max-w-xl text-ink-soft">
@@ -44,7 +44,7 @@ const SHEETS: Record<number, { title: string; body: ReactNode }> = {
         </div>
         <div>
           <h4 className="font-bold text-emerald">Sesudah</h4>
-          <p className="mt-2 max-w-4xl text-[clamp(1.75rem,3.9vw,3.6rem)] leading-[1.08] font-bold tracking-tight">
+          <p className="mt-2 max-w-4xl huruf-judul text-[clamp(2rem,4.3vw,4.1rem)] leading-[1.04]">
             Genangan di halaman makin kecil. Matahari menghangatkannya. Sebagian airnya naik ke udara.
           </p>
         </div>
@@ -59,7 +59,7 @@ const SHEETS: Record<number, { title: string; body: ReactNode }> = {
     body: (
       <div className="grid gap-10 xl:grid-cols-[1.25fr_1fr]">
         <div className="bg-[#eef3ef] p-6 sm:p-9">
-          <h4 className="text-[clamp(1.6rem,2.7vw,2.5rem)] leading-tight font-bold tracking-tight">Ke mana perginya genangan air?</h4>
+          <h4 className="huruf-judul text-[clamp(1.8rem,3vw,2.8rem)] leading-tight">Ke mana perginya genangan air?</h4>
           <PuddleDrawing />
           <ol className="list-decimal space-y-2 pl-6 text-lg font-medium sm:text-xl">
             <li>Tuang sedikit air di lantai semen.</li>
@@ -106,7 +106,7 @@ const SHEETS: Record<number, { title: string; body: ReactNode }> = {
     title: "Yang diperbaiki dan dicatat",
     body: (
       <div className="max-w-5xl">
-        <p className="text-[clamp(1.5rem,3vw,2.75rem)] leading-tight font-semibold tracking-tight text-balance">
+        <p className="huruf-judul text-[clamp(1.75rem,3.3vw,3.1rem)] leading-[1.12] text-balance">
           “Tuang sedikit air” menjadi “Tuang dua sendok makan air”.
         </p>
         <dl className="mt-10 grid gap-x-12 gap-y-6 border-t border-line pt-8 sm:grid-cols-3">
@@ -139,35 +139,19 @@ function PuddleDrawing() {
 }
 
 export function ExampleSheet({ phases }: { phases: SyntaxPhase[] }) {
-  const root = useRef<HTMLDivElement>(null);
-
-  // Seluruh lembar membesar sampai memenuhi layar. Teks ikut diskalakan, jadi tidak pernah terpotong.
-  useGSAP(
-    () => {
-      gsap.registerPlugin(ScrollTrigger);
-      gsap.matchMedia().add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
-        const sheet = root.current!;
-        gsap.fromTo(
-          sheet,
-          { scale: 0.86, borderRadius: 24 },
-          { scale: 1, borderRadius: 0, ease: "none", scrollTrigger: { trigger: sheet, start: "top 92%", end: "top 12%", scrub: true } },
-        );
-      });
-    },
-    { scope: root },
-  );
-
   return (
-    <div ref={root} data-lembar className="relative z-20 origin-top bg-surface">
-      <div className="mx-auto max-w-[88rem] px-5 py-24 sm:px-10 sm:py-32">
-        <h2 className="judul-2 max-w-4xl">Satu halaman bacaan kelas IV, dari catatan sampai revisi</h2>
+    <Sheet>
+      <div className="mx-auto max-w-[88rem] px-5 pt-24 pb-14 sm:px-10 sm:pt-28 sm:pb-20">
+        <h2 className="judul-2 singkap max-w-4xl">
+          <Words>Satu halaman bacaan kelas IV, dari catatan sampai revisi</Words>
+        </h2>
         <p className="mt-6 max-w-2xl text-lg text-ink-soft">
           Mahasiswa menulis isi untuk siswa SD melalui enam fase. Pilih fase untuk melihat hasil kerjanya. Seluruh isi lembar ini adalah contoh.
         </p>
         <Tabs.Root
           defaultValue="3"
           onValueChange={() => requestAnimationFrame(() => ScrollTrigger.refresh())}
-          className="mt-14 grid gap-10 lg:grid-cols-[15rem_1fr] lg:gap-16"
+          className="mt-10 grid gap-10 lg:grid-cols-[15rem_1fr] lg:gap-16"
         >
           <Tabs.List aria-label="Fase contoh" className="grid grid-cols-2 content-start gap-x-4 lg:grid-cols-1">
             {phases.map((phase) => (
@@ -182,7 +166,7 @@ export function ExampleSheet({ phases }: { phases: SyntaxPhase[] }) {
             ))}
           </Tabs.List>
           {phases.map((phase) => (
-            <Tabs.Content key={phase.number} value={String(phase.number)} forceMount className="min-w-0 data-[state=inactive]:hidden lg:min-h-[34rem]">
+            <Tabs.Content key={phase.number} value={String(phase.number)} forceMount className="min-w-0 data-[state=inactive]:hidden lg:min-h-[28rem]">
               <h3 className="text-lg font-bold">{SHEETS[phase.number]?.title}</h3>
               <p className="mt-1 mb-9 text-ink-soft">{phase.duration}</p>
               {SHEETS[phase.number]?.body}
@@ -190,6 +174,6 @@ export function ExampleSheet({ phases }: { phases: SyntaxPhase[] }) {
           ))}
         </Tabs.Root>
       </div>
-    </div>
+    </Sheet>
   );
 }
